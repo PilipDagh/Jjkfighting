@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCharacterId(charId) {
+      return charId is string && charId.size() <= 20 && charId in [
+        'gojo', 'yuji', 'sukuna', 'toji', 'hakari',
+        'megumi', 'nobara', 'maki', 'inumaki', 'panda',
+        'yuta', 'todo', 'nanami', 'geto', 'mahito',
+        'jogo', 'naoya', 'choso', 'higuruma', 'kashimo',
+        'ryu', 'yuki', 'kenjaku', 'hanami', 'uro',
+        'dagon', 'meimei', 'kusakabe', 'uraume'
+      ];
+    }
+
+    function isValidGameMode(mode) {
+      return mode is string && mode.size() <= 20 && mode in ['multiplayer', 'versus', 'boss_hunt', 'training'];
+    }
+
+    function isValidCallsign(name) {
+      return name is string && name.size() >= 1 && name.size() <= 20 && name.matches('^[a-zA-Z0-9_ \'\\-]+$');
+    }
+
+    // Entity validation blueprints (create & update)
+    function isValidPrivateUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSorcererProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'callsign', 'favoriteCharacter', 'matchesPlayed', 'wins',
+          'kills', 'totalDamageDealt', 'blackFlashes', 'mouseSensitivity',
+          'fov', 'invertY', 'muted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'callsign', 'favoriteCharacter', 'matchesPlayed', 'wins',
+          'kills', 'totalDamageDealt', 'blackFlashes', 'mouseSensitivity',
+          'fov', 'invertY', 'muted', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidCallsign(data.callsign)
+        && isValidCharacterId(data.favoriteCharacter)
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000
+        && data.wins is int && data.wins >= 0 && data.wins <= data.matchesPlayed
+        && data.kills is int && data.kills >= 0 && data.kills <= 10000000
+        && data.totalDamageDealt is int && data.totalDamageDealt >= 0 && data.totalDamageDealt <= 1000000000
+        && data.blackFlashes is int && data.blackFlashes >= 0 && data.blackFlashes <= 10000000
+        && (data.mouseSensitivity is float || data.mouseSensitivity is int)
+        && data.mouseSensitivity >= 0.3 && data.mouseSensitivity <= 2.5
+        && data.fov is int && data.fov >= 65 && data.fov <= 105
+        && data.invertY is bool
+        && data.muted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'callsign', 'mode', 'characterId', 'opponentName',
+          'isVictory', 'kills', 'damageDealt', 'blackFlashes',
+          'clearTimeSec', 'structuresCollapsed', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'callsign', 'mode', 'characterId', 'opponentName',
+          'isVictory', 'kills', 'damageDealt', 'blackFlashes',
+          'clearTimeSec', 'structuresCollapsed', 'createdAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidCallsign(data.callsign)
+        && isValidGameMode(data.mode)
+        && isValidCharacterId(data.characterId)
+        && data.opponentName is string && data.opponentName.size() >= 1 && data.opponentName.size() <= 40
+        && data.isVictory is bool
+        && data.kills is int && data.kills >= 0 && data.kills <= 99
+        && data.damageDealt is int && data.damageDealt >= 0 && data.damageDealt <= 1000000
+        && data.blackFlashes is int && data.blackFlashes >= 0 && data.blackFlashes <= 999
+        && (data.clearTimeSec is float || data.clearTimeSec is int)
+        && data.clearTimeSec >= 0 && data.clearTimeSec <= 86400
+        && data.structuresCollapsed is int && data.structuresCollapsed >= 0 && data.structuresCollapsed <= 8
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Private User Account PII (Strictly owner-only, no list)
+    match /users_private/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPrivateUser(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPrivateUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Sorcerer Profile (Callsign, Lifetime Combat Stats, Synced FPS Preferences)
+    match /sorcerers/{sorcererId} {
+      allow get: if isValidId(sorcererId) && isOwner(sorcererId);
+      allow list: if false;
+      allow create: if isValidId(sorcererId)
+        && isVerifiedUser()
+        && isOwner(sorcererId)
+        && isValidSorcererProfile(incoming())
+        && incoming().uid == sorcererId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sorcererId)
+        && isVerifiedUser()
+        && isOwner(sorcererId)
+        && isValidSorcererProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update preferences / callsign / favorite fighter
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'callsign', 'favoriteCharacter', 'mouseSensitivity', 'fov', 'invertY', 'muted', 'updatedAt'
+          ]) ||
+          // Action 2: Record completed match stats increment
+          (
+            incoming().matchesPlayed >= existing().matchesPlayed
+            && incoming().wins >= existing().wins
+            && incoming().kills >= existing().kills
+            && incoming().totalDamageDealt >= existing().totalDamageDealt
+            && incoming().blackFlashes >= existing().blackFlashes
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'callsign', 'favoriteCharacter', 'matchesPlayed', 'wins', 'kills',
+              'totalDamageDealt', 'blackFlashes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // 3. Match History Records (Owner-scoped list query enforcement, immutable once logged)
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(matchId)
+        && isVerifiedUser()
+        && isValidMatchRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(matchId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

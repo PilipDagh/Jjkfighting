@@ -1,0 +1,4030 @@
+# JUJUTSU KAISEN: CURSED LEGACY
+## DEFINITIVE GAME DESIGN DOCUMENT — VERSION 2.1
+
+**Document Classification:** AAA Pre-Production Game Design Document  
+**Project Type:** 3D Anime Combat Sandbox / Arena Fighter / Action RPG  
+**Genre:** Action, Fighting, Adventure, Multiplayer, RPG  
+**Primary Focus:** PvP combat, character identity, spectacle, mechanical mastery  
+**Secondary Focus:** PvE, exploration, story, cooperative gameplay  
+**Design Philosophy:** Canon accuracy, character fantasy, mechanical depth, environmental spectacle, and long-term replayability.
+
+---
+
+# 1. EXECUTIVE VISION
+
+## 1.1 The Game
+
+Jujutsu Kaisen: Cursed Legacy is an ambitious 3D multiplayer anime combat experience that combines the freedom and spectacle of anime battle sandboxes with the mechanical depth of character-action games and the cinematic presentation of major anime fighting titles.
+
+The game draws inspiration from:
+
+- Jujutsu Shenanigans
+- Dragon Ball: Sparking! ZERO
+- Naruto Shippuden: Ultimate Ninja Storm Connections
+- Dragon Ball Xenoverse 2
+- High-quality anime action games
+- Character-action combat systems
+
+However, Cursed Legacy must establish its own identity.
+
+It is not intended to be a conventional competitive arena fighter with Jujutsu Kaisen characters placed into standardized combat archetypes.
+
+It is intended to make players feel like they are controlling the actual characters.
+
+Gojo should feel like someone who controls the space around him.
+
+Sukuna should feel like an overwhelming force of destruction.
+
+Hakari should feel like a fighter whose entire battle can change after hitting Jackpot.
+
+Toji should feel like an unpredictable predator.
+
+Naoya should demand extraordinary movement mastery.
+
+Uro should manipulate the battlefield itself.
+
+Uraume should make the entire environment feel hostile.
+
+Every character should have mechanics that communicate their personality, fighting philosophy, and supernatural abilities.
+
+The ultimate objective is to create the definitive Jujutsu Kaisen gaming experience.
+
+## 1.2 Core Design Pillars
+
+### Pillar 1 — Character Authenticity
+
+Every character must feel distinct.
+
+Abilities, movement, animations, resources, combo structures, awakenings, and ultimate attacks should reflect established manga and anime material.
+
+Canon accuracy takes priority over unnecessary mechanical invention.
+
+### Pillar 2 — Mechanical Depth
+
+Combat should be approachable initially but capable of supporting hundreds of hours of mastery.
+
+Players should discover:
+
+- Advanced combo routes.
+- Character-specific cancels.
+- Resource optimization.
+- Domain interactions.
+- Defensive techniques.
+- Environmental combinations.
+- Team synergies.
+- Hidden character mechanics.
+- Matchup-specific strategies.
+
+### Pillar 3 — Anime Spectacle
+
+Combat should look and sound extraordinary.
+
+A battle between two powerful characters should feel like an anime episode that players directly control.
+
+### Pillar 4 — Destructible Environments
+
+The battlefield is not simply a background.
+
+Buildings, structures, terrain, and environmental objects should respond to combat.
+
+A major fight should leave a visible aftermath.
+
+### Pillar 5 — Long-Term Replayability
+
+PvP is the primary competitive experience, but PvE, exploration, character mastery, story content, and social systems should provide meaningful additional reasons to play.
+
+### Pillar 6 — Fun Before Complexity
+
+Every mechanic must justify its existence.
+
+Complexity is valuable only when it creates meaningful decisions, expressive gameplay, or additional mastery.
+
+---
+
+# 2. GAME STRUCTURE
+
+## 2.1 Primary Game Modes
+
+The game is divided into five interconnected experiences.
+
+1. Competitive Combat.
+2. Casual Combat.
+3. Open World.
+4. Story Campaign.
+5. Cooperative PvE.
+
+Each mode shares the same underlying character systems wherever practical.
+
+## 2.2 Arena Versus
+
+The primary PvP experience.
+
+Supported modes:
+
+- 1v1.
+- 2v2.
+- 4-player Free-for-All.
+- 2v2v2v2.
+- Custom lobbies.
+- Private tournaments.
+- Team battles.
+- Special rule matches.
+
+Arena Versus prioritizes expressive combat, character identity, and environmental spectacle.
+
+Ranked matches use controlled environmental destruction and standardized competitive rules where necessary.
+
+Casual matches can enable more extensive destruction and environmental interactions.
+
+## 2.3 Ranked Combat
+
+Ranked is intended for players who want to develop their mechanical mastery.
+
+Features:
+
+- Ranked 1v1.
+- Ranked 2v2.
+- Seasonal divisions.
+- Character mastery statistics.
+- Match history.
+- Replay functionality.
+- Competitive leaderboards.
+- Tournament support.
+
+Competitive integrity should come from consistent rules, readable animations, reliable networking, and counterplay rather than forcing every character into identical capabilities.
+
+## 2.4 Casual Combat
+
+Casual combat provides the full sandbox experience.
+
+Features include:
+
+- Destructible arenas.
+- Extended environmental interactions.
+- Custom match modifiers.
+- Alternative awakening rules.
+- Team combinations.
+- Character-specific interactions.
+- Experimental match conditions.
+
+Players should be able to create memorable anime battles without worrying about ranked restrictions.
+
+## 2.5 Training Grounds
+
+A comprehensive practice environment.
+
+Features:
+
+- Hitbox visualization.
+- Hurtbox visualization.
+- Frame-data display.
+- Combo recording.
+- Dummy behavior configuration.
+- Domain practice.
+- Black Flash timing practice.
+- Defensive drills.
+- Character-specific tutorials.
+- Environmental destruction testing.
+- Damage statistics.
+- Replayable scenarios.
+
+Training should teach players how to understand their character rather than simply memorize button combinations.
+
+---
+
+# 3. CORE COMBAT SYSTEM
+
+## 3.1 Combat Philosophy
+
+Combat is built around three interconnected elements:
+
+**Physical combat:** movement, light attacks, heavy attacks, throws, launchers, and defensive actions.
+
+**Technique combat:** cursed techniques, special abilities, character-specific mechanics, and resource management.
+
+**Cinematic combat:** Black Flash, Domain Expansion, awakenings, ultimate attacks, and environmental destruction.
+
+All three must function together.
+
+The combat system should avoid turning matches into repetitive ability spam.
+
+Players must make decisions about positioning, timing, resources, defensive options, and commitment.
+
+## 3.2 Universal Combat Actions
+
+Every playable character receives an appropriate version of the following:
+
+- Light attacks.
+- Heavy attacks.
+- Jumping.
+- Dash.
+- Evasion.
+- Guard.
+- Perfect guard.
+- Throws.
+- Air recovery.
+- Ground recovery.
+- Cursed Energy Reinforcement, where appropriate.
+- Character-specific defensive mechanics.
+
+Not every character uses every action identically.
+
+For example, Toji's physical movement should not feel like Gojo's teleportation-assisted movement.
+
+## 3.3 Light and Heavy Combos
+
+Light attacks establish the character's basic combat identity.
+
+Each character receives bespoke:
+
+- Ground combo animations.
+- Air combo animations.
+- Directional attacks.
+- Combo finishers.
+- Launcher variations.
+- Counterattack animations.
+
+Heavy attacks provide greater commitment and impact.
+
+They can function as:
+
+- Guard breakers.
+- Launchers.
+- Knockbacks.
+- Combo enders.
+- Armor-breaking attacks.
+- Environmental finishers.
+
+## 3.4 Combo System
+
+The combo system supports:
+
+- Ground combos.
+- Air combos.
+- Wall combos.
+- Wall bounces.
+- Ground bounces.
+- Launchers.
+- Technique cancels.
+- Dash cancels.
+- Character-specific combo extensions.
+- Team extensions.
+- Environmental extensions.
+
+Damage scaling prevents infinite combinations without eliminating creative routes.
+
+Different characters should have different combo philosophies.
+
+Yuji builds pressure through continuous physical attacks.
+
+Yuta uses Rika and copied techniques to create flexible extensions.
+
+Todo manipulates positioning.
+
+Naoya builds devastating sequences through movement planning.
+
+Hakari's offensive rhythm changes dramatically during Jackpot.
+
+## 3.5 Cursed Energy
+
+Cursed Energy is the primary universal supernatural resource.
+
+It powers techniques, reinforcement, and selected defensive actions.
+
+CE should regenerate through a combination of:
+
+- Passive recovery.
+- Successful attacks.
+- Successful defensive interactions.
+- Character-specific mechanics.
+
+Characters with extraordinary CE efficiency should feel different.
+
+Gojo's Six Eyes dramatically improve efficiency.
+
+Yuta possesses extraordinary reserves.
+
+Hakari's Jackpot temporarily removes conventional CE limitations.
+
+Toji does not use a conventional CE resource.
+
+Avoid introducing unnecessary secondary meters for every character.
+
+Character-specific resources should exist only when they create meaningful gameplay.
+
+## 3.6 Reverse Cursed Technique
+
+RCT restores health by converting positive energy through cursed energy manipulation.
+
+It is not universally available.
+
+Characters receive RCT only where canonically supported or sufficiently established.
+
+Its gameplay implementation includes:
+
+- Recoverable health.
+- Healing commitment.
+- Interruptible recovery.
+- Character-specific healing animations.
+- Resource expenditure.
+- Appropriate restrictions.
+
+Hakari's automatic healing during Jackpot is a separate character mechanic.
+
+## 3.7 Black Flash
+
+Black Flash is one of the defining mechanics of Cursed Legacy.
+
+It should never feel like an ordinary critical hit.
+
+### Activation
+
+Players must execute an attack within a narrow timing window.
+
+Successful execution triggers:
+
+- Distinctive black-red lightning.
+- A dramatic impact frame.
+- Character-specific voice lines.
+- Unique hit-stop.
+- Strong audio impact.
+- Camera emphasis.
+- A special damage interaction.
+
+### Character Identity
+
+Black Flash behavior differs between characters.
+
+Yuji emphasizes chained physical precision.
+
+Nanami emphasizes calculated timing.
+
+Todo emphasizes coordinated positioning.
+
+Hakari emphasizes aggressive momentum.
+
+Gojo emphasizes overwhelming precision.
+
+### The Zone
+
+Successfully performing Black Flash can activate a temporary character-specific heightened state.
+
+Effects may include:
+
+- Improved technique efficiency.
+- New combo routes.
+- Enhanced movement.
+- Altered animation transitions.
+- Unique visual effects.
+
+The Zone should not become a generic damage multiplier.
+
+Each character receives an individual interpretation.
+
+---
+
+# 4. DOMAIN EXPANSION SYSTEM
+
+## 4.1 Canon-First Domain Design
+
+Domain Expansion is not a mandatory character feature.
+
+Characters who have demonstrated Domains receive faithful implementations.
+
+Characters who have not demonstrated Domains receive alternative signature mechanics.
+
+The game must distinguish:
+
+- Confirmed complete Domains.
+- Incomplete Domains.
+- Unnamed Domains.
+- Attempted Domains.
+- Unrevealed Domains.
+- Characters without demonstrated Domains.
+
+An unknown Domain must never receive an invented canonical name or fabricated sure-hit technique.
+
+## 4.2 Domain Activation
+
+A Domain is a major combat commitment.
+
+Activation includes:
+
+- Unique hand signs.
+- Character-specific dialogue.
+- Environmental transformation.
+- Barrier effects.
+- Audio changes.
+- Cinematic camera work.
+- Technique-specific sure-hit behavior.
+
+Domains should be powerful, but their mechanics must preserve meaningful responses.
+
+## 4.3 Domain Counterplay
+
+Available defensive interactions depend on character capabilities.
+
+Examples:
+
+- Simple Domain.
+- Domain Amplification.
+- Falling Blossom Emotion.
+- Hollow Wicker Basket.
+- Counter-Domain techniques.
+- Barrier interference.
+- Escaping a domain.
+- Destroying a barrier where applicable.
+
+These are not universally available.
+
+A character should not receive a defensive technique simply because the player needs a counter.
+
+## 4.4 Domain Clash
+
+When compatible Domain Expansions activate against one another, the game enters a Domain Clash.
+
+The system considers:
+
+- Barrier refinement.
+- Domain stability.
+- Cursed Energy.
+- Activation timing.
+- Character-specific properties.
+- Canonical advantages.
+
+Avoid a simplistic button-mashing minigame.
+
+The clash should involve readable visual escalation and meaningful mechanical decisions.
+
+Possible outcomes:
+
+- One Domain overwhelms the other.
+- Both Domains collapse.
+- A temporary stalemate.
+- An open-barrier Domain gains a spatial advantage.
+- External interference interrupts the clash.
+
+## 4.5 Domain Burnout
+
+Domain Expansion can cause temporary technique burnout.
+
+The duration and severity depend on the character and situation.
+
+Burnout should create a meaningful vulnerability rather than removing the character from gameplay.
+
+Basic combat remains available.
+
+## 4.6 0.2-Second Domain
+
+The 0.2-second Domain system represents a specialized application of an existing Domain Expansion.
+
+It is not a separate Domain.
+
+It is available only to characters whose established abilities support it.
+
+Characteristics:
+
+- Extremely short activation.
+- Reduced effective radius.
+- Brief sure-hit application.
+- Reduced Domain expenditure.
+- Lower burnout.
+- Different combo applications.
+
+It should be a high-skill technique.
+
+A successful 0.2 Domain can function as:
+
+- A combo conversion.
+- A defensive interruption.
+- A temporary offensive opening.
+- A high-level punish.
+
+The implementation must preserve the actual distinction between the manga's 0.2-second activation and a conventional prolonged Domain.
+
+---
+
+# 5. AWAKENING SYSTEM
+
+## 5.1 Philosophy
+
+Every character has a Base State and an Awakening State.
+
+Awakening should feel like a meaningful transformation of the character's gameplay.
+
+It is not simply a temporary damage increase.
+
+Depending on the character, Awakening can introduce:
+
+- New animations.
+- New movement.
+- New visual effects.
+- New voice lines.
+- New combo routes.
+- New attacks.
+- New defensive options.
+- New resource behavior.
+- New ultimate attacks.
+- New finishers.
+
+Not every character needs a physical transformation.
+
+Some awakenings represent a temporary release of power or a significant combat state.
+
+## 5.2 Awakening Activation
+
+Awakening is earned through combat performance and character-specific conditions.
+
+The system considers:
+
+- Damage dealt.
+- Damage received.
+- Successful techniques.
+- Character-specific milestones.
+- Resource management.
+- Narrative conditions in PvE.
+
+Awakening should be exciting without requiring players to intentionally lose health.
+
+## 5.3 Character Awakenings
+
+Examples:
+
+| Character | Awakening |
+|---|---|
+| Gojo | Unsealed / Full Combat Output |
+| Yuji | Shinjuku-Era Awakening |
+| Megumi | Advanced Shadow Synchronization |
+| Yuta | Full Rika Manifestation |
+| Choso | Death Painting Perfection |
+| Naoya | Vengeful Cursed Spirit |
+| Hakari | Jackpot |
+| Sukuna | True Heian-Era Form |
+| Maki | Fully Realized Heavenly Restriction |
+| Toji | Fully Unrestrained Sorcerer Hunter |
+| Kashimo | Mythical Beast Amber |
+| Mahito | Instant Spirit Body of Distorted Killing |
+| Uraume | Maximum Ice Technique State |
+
+These forms must respect their respective canon timelines.
+
+---
+
+# 6. ENVIRONMENTAL DESTRUCTION
+
+## 6.1 Destruction Philosophy
+
+The battlefield is a functional part of combat.
+
+A major fight should leave the environment visibly changed.
+
+Destruction should communicate the scale of the characters' abilities.
+
+## 6.2 Destructible Objects
+
+Environmental objects include:
+
+- Buildings.
+- Walls.
+- Windows.
+- Bridges.
+- Rooftops.
+- Concrete pillars.
+- Roads.
+- Streetlights.
+- Vehicles.
+- Trees.
+- Underground structures.
+- Interior furnishings.
+
+## 6.3 Structural Destruction
+
+Buildings have multiple structural states.
+
+1. Intact.
+2. Damaged.
+3. Severely damaged.
+4. Partially collapsed.
+5. Destroyed.
+
+A large attack can damage multiple structural components simultaneously.
+
+## 6.4 Terrain Transformation
+
+Techniques can alter the battlefield.
+
+Examples:
+
+**Gojo — Hollow Purple**
+
+Carves through structures and terrain, leaving a recognizable destruction path.
+
+**Sukuna — Malevolent Shrine**
+
+Produces extensive slashing damage across the affected environment.
+
+**Jogo — Maximum Meteor**
+
+Creates a massive impact event that can destroy major arena sections.
+
+**Yuki — Star Rage**
+
+Creates exceptionally powerful localized impact destruction.
+
+**Dagon — Water Manipulation**
+
+Floods sections of the environment and creates water-based combat opportunities.
+
+**Uro — Sky Manipulation**
+
+Alters spatial interactions and enables unique environmental traversal.
+
+## 6.5 Persistent Destruction
+
+Arena destruction should persist throughout the current match.
+
+The system should support:
+
+- Crater formation.
+- Broken walls.
+- Collapsed structures.
+- Debris accumulation.
+- Damaged roads.
+- Environmental deformation.
+- Broken bridges.
+- Altered sightlines.
+
+In Open World and selected PvE encounters, destruction can persist for the duration of the event or instance.
+
+Permanent changes to shared world infrastructure should be curated rather than allowing unrestricted destruction of the entire persistent world.
+
+## 6.6 Debris Physics
+
+Debris can interact with combat.
+
+Examples:
+
+- Gojo's Blue pulls debris toward a focal point.
+- Todo can swap positions with suitable objects.
+- Uro can manipulate spatial surfaces.
+- Sukuna's slashes divide environmental objects.
+- Jogo launches fragments through explosive force.
+
+Debris interactions must be optimized to avoid unnecessary physics calculations.
+
+---
+
+# 7. MOBILITY AND TRAVERSAL
+
+## 7.1 Design Philosophy
+
+Traversal should reflect character identity.
+
+Characters should not all use the same sprint animation and dash with different visual effects.
+
+Movement is an extension of combat design.
+
+## 7.2 Character-Specific Traversal
+
+**Gojo**
+
+- Short-range spatial repositioning.
+- Controlled aerial movement.
+- Blue-assisted movement.
+- Smooth, effortless transitions.
+- High mobility without conventional sprinting.
+
+**Sukuna**
+
+- Extremely aggressive ground movement.
+- Powerful directional bursts.
+- Aerial combat transitions.
+- Technique-assisted repositioning.
+
+**Naoya**
+
+- Projection Sorcery movement.
+- Frame-planned acceleration.
+- Rapid directional changes.
+- Precision movement paths.
+- High execution requirements.
+
+**Kashimo**
+
+- Lightning-assisted bursts.
+- Rapid directional movement.
+- Aggressive aerial engagement.
+
+**Uro**
+
+- Sky Manipulation-assisted traversal.
+- Spatial redirection.
+- Aerial repositioning.
+- Surface manipulation.
+
+**Yuta**
+
+- Conventional high-level sorcerer movement.
+- Rika-assisted aerial traversal.
+- Technique-assisted repositioning.
+
+**Maki**
+
+- Extraordinary physical acceleration.
+- Wall running.
+- Long jumps.
+- Environmental momentum.
+- Exceptional aerial recovery.
+
+**Toji**
+
+- Silent, high-speed ground traversal.
+- Wall-to-wall movement.
+- Aggressive leaps.
+- Terrain-assisted ambush positioning.
+
+## 7.3 General Traversal
+
+The Open World supports:
+
+- Running.
+- Sprinting.
+- Jumping.
+- Double-jump equivalents where canonically appropriate.
+- Wall traversal.
+- Rooftop movement.
+- Grappling where appropriate.
+- Aerial repositioning.
+- Character-specific shortcuts.
+
+Movement must feel responsive and remain compatible with the combat controller.
+
+---
+
+# 8. PLAYABLE CHARACTER ROSTER
+
+## 8.1 Roster Philosophy
+
+Characters are the most important content in Cursed Legacy.
+
+Each playable character must possess a distinct mechanical identity.
+
+The roster begins with 29 fully designed characters.
+
+Every character receives:
+
+- Passive.
+- Character-specific resource system where necessary.
+- Light combo chain.
+- Heavy combo chain.
+- At least four meaningful active combat moves.
+- Ultimate.
+- Canon-appropriate Domain or alternative signature mechanic.
+- Awakening.
+- Awakening abilities.
+- Awakened ultimate.
+- Finisher.
+- Hidden technology.
+- Character interactions.
+- Signature Black Flash implementation where appropriate.
+
+Four moves is a minimum design requirement, not a mandatory identical template.
+
+Some characters may have additional situational abilities, stance actions, or alternate techniques.
+
+## 8.2 Character Dossier Format
+
+Every dossier explains:
+
+- Character fantasy.
+- Archetype.
+- Passive.
+- Moveset.
+- Awakening.
+- Canonical Domain status.
+- Combat strengths.
+- Weaknesses.
+- Beginner difficulty.
+- Skill ceiling.
+- Resource management.
+- Combo philosophy.
+- Example routes.
+- Matchup identity.
+- Team synergy.
+- PvP role.
+- PvE role.
+- Hidden tech.
+- Special interactions.
+
+---
+
+# 9. CHARACTER DOSSIERS
+
+## 9.1 YUJI ITADORI
+
+**Fantasy:** Relentless close-range fighter whose greatest strength is physical combat, adaptability, and the ability to strike the soul.
+
+**Archetype:** Rushdown / Bruiser / Combo Specialist.
+
+**Difficulty:** Beginner-friendly.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Unbreakable Will
+
+Yuji builds momentum through successful consecutive attacks.
+
+Black Flash execution improves through precise timing and successful combat exchanges.
+
+### Combat Style
+
+Yuji specializes in maintaining pressure.
+
+His attacks should transition naturally between punches, kicks, throws, and cursed techniques.
+
+**Light Chain:** Five-hit martial arts sequence with branching finishers.
+
+**Heavy Chain:** Powerful body blows, launchers, and ground attacks.
+
+### Base Skills
+
+1. **Divergent Fist:** Delayed secondary impact.
+2. **Manji Kick:** Fast launcher and repositioning attack.
+3. **Piercing Blood:** Available in the appropriate late-series loadout.
+4. **Shrine:** Cursed slashes with close-range and directional variations.
+
+Additional Blood Manipulation extensions can be unlocked in his late-series version.
+
+### Ultimate — Black Flash Sequence
+
+A cinematic sequence emphasizing Yuji's physical combat and Black Flash mastery.
+
+### Domain
+
+**Unnamed Domain Expansion.**
+
+Yuji's late-manga Domain is represented using its established hometown-inspired environment and soul-targeting Shrine effect.
+
+Its canonical name remains unspecified.
+
+### Awakening — Shinjuku-Era Yuji
+
+Unlocks advanced physical combinations and access to his late-series technique repertoire.
+
+Awakened abilities:
+
+1. Advanced Divergent Fist.
+2. Blood Manipulation: Piercing Blood.
+3. Shrine: Soul-Targeting Dismantle.
+4. Black Flash: Consecutive Impact.
+
+**Awakened Ultimate:** Soul-Shattering Black Flash.
+
+### Strengths
+
+- Excellent pressure.
+- Strong combo conversion.
+- High close-range damage.
+- Excellent Black Flash synergy.
+
+### Weaknesses
+
+- Limited long-range control.
+- Must commit to close-range engagement.
+- Can struggle against strong zoning.
+
+### Combo Philosophy
+
+Yuji rewards continuous offensive momentum.
+
+Example route:
+
+Light Chain → Divergent Fist → Launcher → Air Combo → Shrine → Black Flash opportunity.
+
+### Team Synergy
+
+Excellent with Todo, Choso, and Yuta.
+
+### PvP Role
+
+Close-range pressure specialist.
+
+### PvE Role
+
+Highly effective against aggressive bosses and enemies with exposed vulnerabilities.
+
+### Hidden Tech
+
+Perfectly timed delayed impacts can create alternative combo extensions.
+
+### Character Interactions
+
+- Choso: Brotherly combat sequences.
+- Todo: Best Friend combination.
+- Sukuna: Internal conflict and specialized dialogue.
+- Mahito: Personal rivalry.
+- Gojo: Teacher-student interactions.
+
+---
+
+## 9.2 MEGUMI FUSHIGURO
+
+**Fantasy:** Tactical shikigami user who controls the battlefield through shadows.
+
+**Archetype:** Summoner / Trap Specialist / Battlefield Controller.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Very high.
+
+### Passive — Shadow Reservoir
+
+Megumi manages shadow positioning and shikigami availability.
+
+### Moveset
+
+**Light Chain:** Shadow-assisted martial arts.
+
+**Heavy Chain:** Shadow-infused launcher.
+
+**Skills**
+
+1. Divine Dogs.
+2. Nue.
+3. Toad.
+4. Max Elephant.
+
+Additional shikigami can be accessed through specialized inputs and the awakening system.
+
+### Ultimate — Eight-Handled Sword Divergent Sila Divine General Mahoraga
+
+Mahoraga becomes a major boss-like combat manifestation.
+
+Its adaptation is represented through a limited encounter-specific system.
+
+Adaptation must reward observation without becoming permanent immunity to the opponent's attacks.
+
+### Domain — Chimera Shadow Garden
+
+An incomplete Domain.
+
+The environment fills with shadows, allowing expanded shikigami usage and shadow-based movement.
+
+### Awakening — Advanced Shadow Synchronization
+
+Awakened abilities:
+
+1. Shadow Doppelganger.
+2. Enhanced Divine Dogs.
+3. Advanced Shikigami Combination.
+4. Shadow Submersion.
+
+**Awakened Ultimate:** Total Shadow Assault.
+
+### Strengths
+
+- Strong battlefield control.
+- Flexible summon combinations.
+- Excellent team utility.
+- Strong environmental interactions.
+
+### Weaknesses
+
+- Summons require positioning.
+- Vulnerable during certain commands.
+- Less effective when constantly pressured.
+
+### Combo Philosophy
+
+Megumi creates situations rather than relying exclusively on direct attacks.
+
+Example:
+
+Toad Pull → Divine Dogs → Light Chain → Nue Launcher → Shadow Submersion.
+
+### Team Synergy
+
+Yuji, Todo, Yuta.
+
+### PvE Role
+
+Exceptional against multiple enemies and objective-based encounters.
+
+### Hidden Tech
+
+Shikigami combinations can create alternate follow-up opportunities.
+
+### Character Interactions
+
+- Sukuna: Hostile recognition.
+- Yuji: Close friendship.
+- Gojo: Student-teacher dialogue.
+- Toji: Unique family interaction.
+
+---
+
+## 9.3 NOBARA KUGISAKI
+
+**Fantasy:** Stylish mid-range fighter who converts seemingly minor attacks into devastating delayed damage.
+
+**Archetype:** Trap Specialist / Mid-Range Burst.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** High.
+
+### Passive — Resonance Marks
+
+Nails and technique hits apply marks.
+
+### Moveset
+
+**Light Chain:** Hammer strikes.
+
+**Heavy Chain:** Powerful hammer slam.
+
+**Skills**
+
+1. Nail Shot.
+2. Hairpin.
+3. Resonance.
+4. Straw Doll Setup.
+
+### Ultimate
+
+**Resonance Detonation:** A cinematic attack using a prepared connection.
+
+### Domain
+
+No confirmed Domain Expansion.
+
+Her signature alternative is **Straw Doll Battlefield Control**.
+
+### Awakening — Resonance Mastery
+
+1. Multi-Nail Barrage.
+2. Advanced Hairpin.
+3. Resonance Chain.
+4. Precision Hammer Strike.
+
+**Awakened Ultimate:** Maximum Resonance.
+
+### Strengths
+
+- Excellent delayed damage.
+- Strong ranged pressure.
+- Powerful punish opportunities.
+
+### Weaknesses
+
+- Setup-dependent.
+- Vulnerable during preparation.
+- Less effective against uninterrupted rushdown.
+
+### Combo Philosophy
+
+Nobara creates marks, controls timing, and detonates them during advantageous moments.
+
+### PvE Role
+
+Strong against large bosses and enemies with predictable attack patterns.
+
+### Team Synergy
+
+Yuji, Megumi, Todo.
+
+### Hidden Tech
+
+Prepared Resonance Marks can be detonated after repositioning.
+
+---
+
+## 9.4 SATORU GOJO
+
+**Fantasy:** The strongest modern sorcerer. A character who manipulates space, controls engagement distance, and makes conventional attacks feel ineffective.
+
+**Archetype:** Space Controller / Zoner / Technical Powerhouse.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Six Eyes
+
+Gojo possesses exceptional cursed energy efficiency.
+
+Benefits:
+
+- Reduced technique expenditure.
+- Improved perception.
+- Enhanced resource recovery.
+- Improved awareness of enemy actions.
+
+### Core Mechanic — Infinity
+
+Infinity is a complete gameplay system.
+
+It must not be reduced to a simple shield.
+
+Attacks approaching Gojo visibly slow as they approach his spatial defense.
+
+Its implementation includes:
+
+- Passive spatial protection.
+- CE-dependent defensive control.
+- Different interactions with physical and cursed techniques.
+- Vulnerability during appropriate technique commitments.
+- Special interactions with Domain Amplification and anti-technique abilities.
+
+Infinity should feel powerful while preserving established counters.
+
+### Light Chain
+
+Effortless close-range strikes incorporating Limitless-assisted movement.
+
+### Heavy Chain
+
+Spatially enhanced attacks with significant knockback.
+
+### Base Skills
+
+1. **Blue:** Creates spatial attraction, pulling enemies and debris toward a focal point.
+2. **Red:** Explosive spatial repulsion.
+3. **Infinity Control:** Changes defensive behavior and CE expenditure.
+4. **Teleportation:** Spatial repositioning with offensive follow-ups.
+
+### Ultimate — Hollow Purple
+
+Combines Blue and Red into a devastating attack.
+
+Hollow Purple:
+
+- Creates major environmental destruction.
+- Can carve through structures.
+- Leaves persistent terrain damage.
+- Has an unmistakable visual identity.
+
+### Domain — Unlimited Void
+
+One of the most powerful Domains in the game.
+
+The environment becomes an overwhelming manifestation of infinite information.
+
+Its sure-hit effect heavily disrupts opponents.
+
+It should have exceptional impact but preserve the possibility of legitimate counters and Domain interactions.
+
+### Awakening — Unsealed Gojo
+
+The blindfold is removed.
+
+The presentation, animations, and combat behavior change.
+
+Awakened abilities:
+
+1. Advanced Blue Manipulation.
+2. Maximum Output Red.
+3. Hollow Purple Variations.
+4. Advanced Infinity Control.
+
+**Awakened Ultimate:** Maximum Hollow Purple.
+
+### Strengths
+
+- Exceptional defense.
+- Strong zoning.
+- Outstanding spatial control.
+- High mobility.
+- Excellent resource efficiency.
+
+### Weaknesses
+
+- Resource-intensive high-output techniques.
+- Certain anti-technique interactions.
+- Requires good defensive management.
+
+### Combo Philosophy
+
+Gojo controls distance and converts spatial manipulation into guaranteed offensive opportunities.
+
+Example:
+
+Blue Pull → Light Chain → Red Launch → Teleport → Hollow Purple.
+
+### PvP Role
+
+High-tier space controller.
+
+### PvE Role
+
+Excellent against groups and large targets.
+
+### Hidden Tech
+
+Blue can interact with environmental debris, creating alternate attack setups.
+
+### Special Interactions
+
+- Sukuna: Major Domain clash and rivalry presentation.
+- Toji: Unique recognition and dialogue.
+- Geto: Emotional interactions.
+- Yuji: Teacher-student relationship.
+
+---
+
+## 9.5 MAKI ZENIN
+
+**Fantasy:** A physically extraordinary fighter who overcomes supernatural opponents through skill, perception, and overwhelming physical ability.
+
+**Archetype:** Weapon Specialist / Physical Counterfighter.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** High.
+
+### Passive — Heavenly Restriction
+
+Maki possesses extraordinary physical attributes.
+
+She does not use a conventional CE resource.
+
+Her perception and movement provide unique advantages against cursed entities.
+
+### Moveset
+
+**Light Chain:** Weapon-dependent melee sequence.
+
+**Heavy Chain:** High-impact physical strikes.
+
+**Skills**
+
+1. Playful Cloud Combination.
+2. Split Soul Katana Strike.
+3. Weapon Switching.
+4. Heavenly Restriction Counter.
+
+### Ultimate
+
+**Zenin Clan Assault:** A cinematic physical combat sequence.
+
+### Domain
+
+No traditional Domain Expansion.
+
+Her alternative is **Heavenly Restriction State**, emphasizing physical mastery and resistance to conventional Domain targeting.
+
+### Awakening — Fully Realized Heavenly Restriction
+
+1. Advanced Split Soul Strike.
+2. Enhanced Perception.
+3. Maximum Physical Acceleration.
+4. Weapon Mastery.
+
+**Awakened Ultimate:** Heavenly Restriction Finisher.
+
+### Strengths
+
+- Exceptional mobility.
+- Strong physical damage.
+- Difficult to track.
+- Strong counter-pressure.
+
+### Weaknesses
+
+- Limited ranged options.
+- Requires accurate positioning.
+- Must respect area-control techniques.
+
+### PvP Role
+
+Aggressive physical counterfighter.
+
+### PvE Role
+
+Excellent against technique-dependent bosses.
+
+### Character Interactions
+
+- Naoya: Deep rivalry.
+- Toji: Heavenly Restriction recognition.
+- Mai: Emotional family interaction.
+
+---
+
+## 9.6 TOGE INUMAKI
+
+**Fantasy:** A tactical fighter whose spoken commands control the flow of battle.
+
+**Archetype:** Support / Crowd Control / Disruptor.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** High.
+
+### Passive — Throat Strain
+
+Cursed Speech increases physical strain.
+
+Repeated usage creates a risk of temporary technique restrictions.
+
+### Moveset
+
+1. Stop!
+2. Blast Away!
+3. Explode!
+4. Get Twisted!
+
+**Light Chain:** Close-range strikes with short-range cursed-energy reinforcement.
+
+**Heavy Chain:** Command-assisted knockback.
+
+### Ultimate
+
+**Maximum Cursed Speech:** A powerful command with significant recoil.
+
+### Domain
+
+No confirmed Domain.
+
+Alternative: **Cursed Speech Suppression Field**, a temporary battlefield-control technique rather than a Domain.
+
+### Awakening — Cursed Speech Mastery
+
+1. Advanced Stop.
+2. Enhanced Blast Away.
+3. Multiple Target Command.
+4. Maximum Voice Output.
+
+### Strengths
+
+- Excellent interruption.
+- Strong team utility.
+- Powerful defensive options.
+
+### Weaknesses
+
+- Self-inflicted strain.
+- Limited sustained pressure.
+- Vulnerable when recovering.
+
+### PvP Role
+
+Support and disruption.
+
+### PvE Role
+
+Exceptional for interrupting dangerous boss actions.
+
+---
+
+## 9.7 PANDA
+
+**Fantasy:** A multi-core cursed corpse whose different combat configurations provide distinct playstyles.
+
+**Archetype:** Tank / Stance Fighter.
+
+**Difficulty:** Beginner-friendly.  
+**Skill Ceiling:** High.
+
+### Passive — Three Cores
+
+Panda has multiple core configurations.
+
+### Moveset
+
+1. Drumming Beat.
+2. Gorilla Core.
+3. Sister Core.
+4. Core Switching.
+
+### Ultimate
+
+**Gorilla Core Rampage.**
+
+### Domain
+
+No Domain Expansion.
+
+Alternative: **Core Overdrive**.
+
+### Awakening — Core Synchronization
+
+1. Gorilla Assault.
+2. Sister Core Counter.
+3. Core Combination.
+4. Maximum Drumming Beat.
+
+### Strengths
+
+- Strong durability.
+- Adaptable combat.
+- Effective counterattacks.
+
+### Weaknesses
+
+- Slower than dedicated rushdown characters.
+- Requires correct core selection.
+
+### PvP Role
+
+Durable stance fighter.
+
+### PvE Role
+
+Excellent frontline character.
+
+---
+
+## 9.8 YUTA OKKOTSU
+
+**Fantasy:** A versatile special-grade sorcerer whose greatest strength comes from Copy, Rika, and adaptability.
+
+**Archetype:** Versatile Powerhouse / Summoner / Technique Specialist.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Rika Bond
+
+Rika assists Yuta through attacks and defensive interactions.
+
+### Resource — Copy Storage
+
+Copied techniques use a limited selection system.
+
+The system must not grant unrestricted access to every technique simultaneously.
+
+### Moveset
+
+1. Katana Combination.
+2. Rika Charge.
+3. Cursed Speech.
+4. Sky Manipulation or another canonically available copied technique, depending on the selected loadout.
+
+Additional copied abilities are available through character progression and loadout selection.
+
+### Ultimate
+
+**Rika Full Manifestation.**
+
+### Domain — Authentic Mutual Love
+
+A Domain filled with katanas containing copied techniques.
+
+One copied technique becomes the sure-hit effect.
+
+The remaining techniques provide randomized but controlled access to Yuta's copied arsenal.
+
+### Awakening — Full Rika Manifestation
+
+1. Advanced Rika Assault.
+2. Copy: Technique Selection.
+3. Rika Defensive Interception.
+4. Advanced Katana Combination.
+
+**Awakened Ultimate:** Full Manifestation: Maximum Copy.
+
+### Strengths
+
+- Exceptional versatility.
+- Strong team synergy.
+- Flexible matchups.
+- High resource potential.
+
+### Weaknesses
+
+- Requires management of copied techniques.
+- Some abilities have substantial commitment.
+- Can be outpaced by specialized characters.
+
+### Combo Philosophy
+
+Yuta uses technique variation and Rika-assisted extensions.
+
+### PvP Role
+
+Flexible all-rounder.
+
+### PvE Role
+
+Excellent against unpredictable bosses.
+
+### Character Interactions
+
+- Yuji.
+- Maki.
+- Gojo.
+- Rika.
+- Kenjaku.
+
+---
+
+## 9.9 AOI TODO
+
+**Fantasy:** An intelligent close-range fighter who turns positioning into a weapon.
+
+**Archetype:** Technical Disruptor / Combo Specialist.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Brotherhood
+
+Successful Boogie Woogie interactions improve combat momentum.
+
+### Moveset
+
+1. Boogie Woogie.
+2. Clap Feint.
+3. Shoulder Charge.
+4. Tactical Feint.
+
+### Ultimate
+
+**Best Friend Combination.**
+
+### Domain
+
+No confirmed Domain Expansion.
+
+Alternative: **Boogie Woogie Battlefield Control**.
+
+### Awakening — Unrestricted Boogie Woogie
+
+1. Rapid Position Swap.
+2. Multi-Target Swap.
+3. Clap Counter.
+4. Combination Assault.
+
+### Strengths
+
+- Exceptional repositioning.
+- Powerful combo extensions.
+- Excellent team utility.
+
+### Weaknesses
+
+- Requires prediction.
+- High execution demand.
+- Less effective without objects or targets to manipulate.
+
+### Combo Philosophy
+
+Todo creates openings through spatial disruption.
+
+### PvP Role
+
+Technical combo specialist.
+
+### PvE Role
+
+Excellent support against bosses with predictable movement.
+
+---
+
+## 9.10 KENTO NANAMI
+
+**Fantasy:** A disciplined precision fighter who turns timing and calculated strikes into devastating punishment.
+
+**Archetype:** Precision Fighter / Punisher.
+
+**Difficulty:** Beginner-friendly.  
+**Skill Ceiling:** High.
+
+### Passive — Ratio Technique
+
+Nanami identifies exploitable 7:3 weak points.
+
+### Moveset
+
+1. Ratio Strike.
+2. Collapse.
+3. Blunt Blade Combination.
+4. Critical Weak-Point Attack.
+
+### Ultimate
+
+**Maximum Overtime.**
+
+### Domain
+
+No confirmed Domain Expansion.
+
+Alternative: **Overtime State**.
+
+### Awakening — Overtime
+
+1. Enhanced Ratio Strike.
+2. Maximum Collapse.
+3. Overtime Combination.
+4. Critical Execution.
+
+### Strengths
+
+- Excellent punish damage.
+- Strong defensive reads.
+- Consistent combo structure.
+
+### Weaknesses
+
+- Predictable movement.
+- Less flexible against highly mobile opponents.
+
+### PvP Role
+
+Precision counterfighter.
+
+### PvE Role
+
+Excellent against bosses with exposed weak points.
+
+---
+
+## 9.11 SUGURU GETO
+
+**Fantasy:** A curse commander who overwhelms opponents through an enormous collection of cursed spirits.
+
+**Archetype:** Summoner / Zoner / Commander.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Cursed Spirit Manipulation
+
+Geto maintains a controlled selection of stored cursed spirits.
+
+### Moveset
+
+1. Rainbow Dragon.
+2. Cursed Spirit Swarm.
+3. Maximum Uzumaki.
+4. Curse Command.
+
+### Ultimate
+
+**Cursed Spirit Parade.**
+
+### Domain
+
+No confirmed Domain Expansion.
+
+Alternative: **Maximum Uzumaki**, serving as his primary high-level technique.
+
+### Awakening — Maximum Cursed Spirit Manipulation
+
+1. Advanced Rainbow Dragon.
+2. Special Grade Summon.
+3. Curse Combination.
+4. Maximum Uzumaki.
+
+### Strengths
+
+- Excellent battlefield coverage.
+- Flexible summons.
+- Strong area control.
+
+### Weaknesses
+
+- Summon management.
+- Vulnerability during certain commands.
+- Can struggle against rapid pressure.
+
+### PvP Role
+
+Summon commander.
+
+### PvE Role
+
+Excellent against large enemy groups.
+
+---
+
+## 9.12 RYOMEN SUKUNA
+
+**Fantasy:** The King of Curses. A terrifying, technically sophisticated fighter with exceptional offensive capabilities.
+
+**Archetype:** Apex Predator / All-Rounder / Destruction Specialist.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — King of Curses
+
+Sukuna possesses exceptional cursed energy control and offensive flexibility.
+
+### Core Technique — Shrine
+
+Dismantle and Cleave must function as distinct attacks.
+
+**Dismantle**
+
+- Fast directional slashes.
+- Ranged pressure.
+- Environmental cutting.
+
+**Cleave**
+
+- Adaptive close-range slashing.
+- Powerful punish potential.
+- Greater commitment.
+
+### Additional Skills
+
+1. Dismantle.
+2. Cleave.
+3. Fuga.
+4. Spiderweb.
+
+Additional variations are available through awakened forms.
+
+### Ultimate — World-Cutting Slash
+
+A major cinematic technique with a highly distinctive activation and presentation.
+
+Its gameplay implementation requires meaningful commitment and appropriate counterplay.
+
+It should not function as an ordinary unavoidable button press.
+
+### Domain — Malevolent Shrine
+
+Open-barrier Domain.
+
+The surrounding environment is subjected to relentless slashing attacks.
+
+Unlike conventional closed-barrier Domains, its spatial behavior must be accurately represented.
+
+### Awakening — True Heian-Era Form
+
+Four arms, additional combat animations, altered movement, and expanded combination possibilities.
+
+Awakened abilities:
+
+1. Advanced Dismantle.
+2. Enhanced Cleave.
+3. Fuga: Maximum Output.
+4. World-Cutting Slash.
+
+**Awakened Ultimate:** Malevolent Shrine: Full Destruction.
+
+### Strengths
+
+- Excellent offensive versatility.
+- High damage.
+- Strong range control.
+- Powerful Domain.
+- Exceptional combo potential.
+
+### Weaknesses
+
+- High resource expenditure.
+- Major techniques require commitment.
+- Strong opponents can punish failed high-output attacks.
+
+### Combo Philosophy
+
+Sukuna combines physical dominance, slashes, and explosive techniques.
+
+### PvP Role
+
+High-complexity offensive powerhouse.
+
+### PvE Role
+
+Exceptional boss damage and environmental destruction.
+
+### Character Interactions
+
+- Gojo.
+- Yuji.
+- Megumi.
+- Kashimo.
+- Uraume.
+- Mahoraga.
+
+---
+
+## 9.13 MAHITO
+
+**Fantasy:** A constantly evolving curse who manipulates souls and adapts his physical form to combat situations.
+
+**Archetype:** Disruptor / Transformation Fighter.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Idle Transfiguration
+
+Mahito's attacks interact with the opponent's soul.
+
+### Moveset
+
+1. Body Repel.
+2. Polymorphic Soul Isomer.
+3. Soul Multiplicity.
+4. Body Distortion.
+
+### Ultimate
+
+**Instant Spirit Body of Distorted Killing.**
+
+### Domain — Self-Embodiment of Perfection
+
+The Domain removes the normal contact requirement for Mahito's soul manipulation.
+
+### Awakening — Instant Spirit Body
+
+1. Advanced Soul Manipulation.
+2. Distorted Combination.
+3. Soul Isomer Barrage.
+4. Maximum Body Repel.
+
+**Awakened Ultimate:** Instant Spirit Body: Maximum Transfiguration.
+
+### Strengths
+
+- Excellent mix-ups.
+- Flexible hitboxes.
+- Strong transformation options.
+- Dangerous close-range combat.
+
+### Weaknesses
+
+- Requires successful engagement.
+- Can struggle against disciplined zoning.
+
+### PvP Role
+
+Technical mix-up specialist.
+
+### PvE Role
+
+Excellent against humanoid bosses.
+
+---
+
+## 9.14 JOGO
+
+**Fantasy:** An extraordinarily destructive disaster curse specializing in overwhelming fire and volcanic techniques.
+
+**Archetype:** Artillery / Area Denial / Burst Damage.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** High.
+
+### Passive — Volcanic Heat
+
+Fire-based attacks create heat pressure and environmental damage.
+
+### Moveset
+
+1. Ember Insects.
+2. Volcanic Eruption.
+3. Meteor Projectile.
+4. Heat Burst.
+
+### Ultimate
+
+**Maximum: Meteor.**
+
+### Domain — Coffin of the Iron Mountain
+
+A volcanic Domain that creates an extremely hostile environment.
+
+### Awakening — Maximum Volcanic Output
+
+1. Advanced Ember Insects.
+2. Volcanic Geyser.
+3. Maximum Heat Burst.
+4. Meteor Combination.
+
+**Awakened Ultimate:** Maximum: Meteor — Catastrophic Impact.
+
+### Strengths
+
+- Exceptional area damage.
+- Strong zoning.
+- Powerful environmental control.
+
+### Weaknesses
+
+- Vulnerable during large attacks.
+- Can be pressured at close range.
+
+### PvP Role
+
+Area-control specialist.
+
+### PvE Role
+
+Excellent against large enemy groups.
+
+---
+
+## 9.15 TOJI FUSHIGURO
+
+**Fantasy:** The Sorcerer Killer. A silent, unpredictable predator whose physical abilities allow him to hunt even powerful sorcerers.
+
+**Archetype:** Assassin / Physical Counterfighter.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Heavenly Restriction
+
+Zero cursed energy.
+
+Benefits:
+
+- Cannot be tracked through ordinary cursed-energy detection.
+- Extraordinary physical attributes.
+- Unique interactions with barriers and Domains.
+- Specialized resistance to technique-based targeting.
+
+### Moveset
+
+1. Inverted Spear of Heaven.
+2. Playful Cloud.
+3. Chain of a Thousand Miles.
+4. Hidden Weapon Combination.
+
+### Ultimate
+
+**Sorcerer Killer Ambush.**
+
+### Domain
+
+No traditional Domain Expansion.
+
+Alternative: **Predator State**, a temporary hunting stance that enhances physical pressure and ambush opportunities.
+
+### Awakening — Unrestrained Hunter
+
+1. Advanced Weapon Combination.
+2. Maximum Physical Acceleration.
+3. Ambush Counter.
+4. Inverted Spear Execution.
+
+### Strengths
+
+- Exceptional physical movement.
+- Strong surprise attacks.
+- Dangerous against technique users.
+- Excellent punish potential.
+
+### Weaknesses
+
+- No conventional ranged technique.
+- Must manage engagement distance.
+- Some large-scale area attacks are difficult to avoid.
+
+### PvP Role
+
+Assassin and counterfighter.
+
+### PvE Role
+
+Excellent against technique-dependent bosses.
+
+---
+
+## 9.16 NAOYA ZENIN
+
+**Fantasy:** A technically demanding speedster whose Projection Sorcery turns movement planning into an offensive weapon.
+
+**Archetype:** Speedster / Technical Rushdown.
+
+**Difficulty:** Expert.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Projection Sorcery
+
+Naoya's movement operates around the 24-frames-per-second rule.
+
+Movement must be planned.
+
+Poorly executed movement creates punish opportunities.
+
+### Moveset
+
+1. Projection Dash.
+2. Frame Lock.
+3. Projection Barrage.
+4. Frame-Path Counter.
+
+### Ultimate
+
+**Projection Sorcery: Maximum Acceleration.**
+
+### Domain
+
+Human Naoya does not possess the Domain demonstrated by his cursed-spirit form.
+
+### Awakening — Vengeful Cursed Spirit Naoya
+
+A fundamentally different character state.
+
+New movement, animations, attack properties, and combat rhythm.
+
+Awakened abilities:
+
+1. Cursed Spirit Acceleration.
+2. Advanced Frame Path.
+3. Rotating Projection Assault.
+4. Maximum Speed Impact.
+
+### Domain — Time Cell Moon Palace
+
+Available only in the cursed-spirit version.
+
+Its sure-hit effect uses the established 24-frame rule.
+
+### Strengths
+
+- Exceptional movement.
+- High pressure.
+- Strong combo potential.
+- Difficult to predict.
+
+### Weaknesses
+
+- Extremely high execution requirements.
+- Movement mistakes create vulnerability.
+- Can be punished by opponents who understand his timing.
+
+### Combo Philosophy
+
+Naoya's combos should emerge from movement planning rather than ordinary attack strings.
+
+### Hidden Tech
+
+Advanced players can use movement paths to create unexpected attack angles.
+
+### PvP Role
+
+Expert technical speedster.
+
+### PvE Role
+
+Exceptional at rapidly repositioning against large bosses.
+
+---
+
+## 9.17 CHOSO
+
+**Fantasy:** A blood manipulation specialist who combines projectile attacks, physical combat, and extraordinary blood-based techniques.
+
+**Archetype:** Mid-Range Specialist / Sustained Pressure.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Very high.
+
+### Passive — Death Painting Physiology
+
+Choso has unique biological characteristics that allow exceptional Blood Manipulation usage.
+
+### Resource — Blood Reserves
+
+Blood is his primary character-specific resource.
+
+It supports:
+
+- Blood weapons.
+- Blood constructs.
+- Blood reinforcement.
+- Blood projectiles.
+- Specialized healing interactions.
+
+Avoid giving him an unlimited secondary energy economy.
+
+### Moveset
+
+1. Convergence.
+2. Piercing Blood.
+3. Supernova.
+4. Blood Edge.
+
+### Ultimate
+
+**Crimson Blood Manipulation Combination.**
+
+### Domain
+
+No confirmed Domain Expansion.
+
+Alternative: **Flowing Red Scale: Stack Amplification**.
+
+### Awakening — Death Painting Perfection
+
+1. Flowing Red Scale.
+2. Supernova: Maximum.
+3. Piercing Blood: Maximum Output.
+4. Blood Edge Combination.
+
+**Awakened Ultimate:** Maximum Piercing Blood.
+
+### Strengths
+
+- Excellent mid-range pressure.
+- Flexible projectile attacks.
+- Strong physical reinforcement.
+- Effective resource management.
+
+### Weaknesses
+
+- Blood reserves require management.
+- Long-range attacks can be interrupted.
+- Less flexible when forced into defensive play.
+
+### PvP Role
+
+Mid-range pressure specialist.
+
+### PvE Role
+
+Excellent sustained damage against bosses.
+
+### Character Interactions
+
+- Yuji.
+- Eso and Kechizu.
+- Sukuna.
+- Kenjaku.
+
+---
+
+## 9.18 HIROMI HIGURUMA
+
+**Fantasy:** A courtroom-based fighter whose techniques turn combat into a battle of rules, evidence, and consequences.
+
+**Archetype:** Rule Manipulator / Punisher.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Very high.
+
+### Passive — Judgeman
+
+Higuruma's combat mechanics are built around the legal trial system.
+
+### Moveset
+
+1. Gavel Strike.
+2. Evidence Presentation.
+3. Defensive Gavel.
+4. Executioner's Sword, when available.
+
+### Ultimate
+
+**Deadly Sentencing: Final Verdict.**
+
+### Domain — Deadly Sentencing
+
+A rule-based Domain.
+
+It begins with a courtroom trial rather than an immediate conventional attack.
+
+Its effects depend on the verdict.
+
+### Awakening — Executioner State
+
+1. Advanced Gavel Combination.
+2. Evidence Punishment.
+3. Executioner's Sword.
+4. Maximum Sentencing.
+
+### Strengths
+
+- Excellent rule manipulation.
+- Strong punish potential.
+- Unusual defensive interactions.
+
+### Weaknesses
+
+- Requires setup.
+- Some attacks depend on trial results.
+- Less conventional offensive pressure.
+
+### PvP Role
+
+Technical rule-based controller.
+
+### PvE Role
+
+Excellent against bosses with defined attack patterns and trial objectives.
+
+---
+
+## 9.19 KINJI HAKARI
+
+**Fantasy:** A high-risk, high-momentum fighter whose combat style revolves around the extraordinary state created by Jackpot.
+
+**Archetype:** Momentum Fighter / Jackpot Specialist.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Idle Death Gamble
+
+Hakari builds opportunities to activate his Domain and achieve Jackpot.
+
+### Moveset
+
+1. Rush Punch.
+2. Door Slam.
+3. Probability Sequence.
+4. Counterattack.
+
+### Domain — Idle Death Gamble
+
+A pachinko-inspired Domain.
+
+The player participates in a randomized probability sequence.
+
+A successful Jackpot triggers the signature combat state.
+
+### Jackpot
+
+During Jackpot:
+
+- Cursed Energy becomes effectively inexhaustible.
+- Automatic RCT continuously restores damage.
+- Hakari gains extraordinary survivability.
+- His combat tempo changes.
+- Unique attack sequences become available.
+
+The canonical duration is translated into a shorter match-friendly gameplay window.
+
+No real-money wagering or external gambling mechanics are involved.
+
+### Awakening — Jackpot
+
+1. Maximum Rush.
+2. Enhanced Counter.
+3. Continuous Combination.
+4. Jackpot Finisher.
+
+**Awakened Ultimate:** Jackpot: Maximum Fever.
+
+### Strengths
+
+- Exceptional survivability during Jackpot.
+- Strong pressure.
+- High momentum.
+- Powerful comeback potential.
+
+### Weaknesses
+
+- Jackpot activation is not guaranteed.
+- Requires intelligent timing.
+- Can be vulnerable before successful activation.
+
+### PvP Role
+
+Momentum-based fighter.
+
+### PvE Role
+
+Excellent for surviving extended boss encounters.
+
+### Character Interactions
+
+- Kashimo.
+- Gojo.
+- Yuji.
+
+---
+
+## 9.20 HAJIME KASHIMO
+
+**Fantasy:** A battle-hungry ancient sorcerer whose electrical cursed energy makes his close-range attacks increasingly dangerous.
+
+**Archetype:** Lightning Assassin / Burst Fighter.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Electrical Charge
+
+Successful attacks build electrical pressure.
+
+### Moveset
+
+1. Lightning Discharge.
+2. Electrical Strike.
+3. Charged Projectile.
+4. Lightning Counter.
+
+### Ultimate
+
+**Mythical Beast Amber.**
+
+### Domain
+
+No demonstrated Domain Expansion.
+
+Alternative: **Mythical Beast Amber State**.
+
+### Awakening — Mythical Beast Amber
+
+1. Enhanced Electrical Output.
+2. Advanced Electromagnetic Attack.
+3. Maximum Lightning Discharge.
+4. Aerial Electrical Combination.
+
+**Awakened Ultimate:** Mythical Beast Amber: Maximum Output.
+
+### Strengths
+
+- High burst damage.
+- Strong mobility.
+- Dangerous close-range pressure.
+
+### Weaknesses
+
+- Awakening is time-sensitive.
+- High commitment.
+- Requires aggressive positioning.
+
+### PvP Role
+
+Burst assassin.
+
+### PvE Role
+
+Excellent against bosses with vulnerable phases.
+
+### Character Interactions
+
+- Hakari.
+- Sukuna.
+
+---
+
+## 9.21 RYU ISHIGORI
+
+**Fantasy:** A powerful long-range combatant whose extraordinary cursed-energy output turns ranged attacks into devastating artillery.
+
+**Archetype:** Artillery / Heavy Cannon.
+
+**Difficulty:** Beginner-friendly.  
+**Skill Ceiling:** High.
+
+### Passive — Granite Core
+
+Ryu has exceptional cursed-energy output.
+
+### Moveset
+
+1. Granite Blast.
+2. Quick Discharge.
+3. Maximum Output Blast.
+4. Physical Counter.
+
+### Ultimate
+
+**Maximum Output Granite Blast.**
+
+### Domain
+
+Ryu attempted Domain Expansion during the Sendai three-way clash.
+
+Its name and sure-hit effect were not revealed.
+
+The game must not invent a canonical Domain.
+
+Alternative: **Maximum Output State**.
+
+### Awakening — Maximum Output
+
+1. Enhanced Granite Blast.
+2. Rapid Discharge.
+3. Charged Beam.
+4. Full-Power Counter.
+
+### Strengths
+
+- Exceptional ranged damage.
+- Strong punish attacks.
+- Excellent pressure at medium distance.
+
+### Weaknesses
+
+- Large attacks are readable.
+- Less mobile than specialized speedsters.
+
+### PvP Role
+
+Artillery specialist.
+
+### PvE Role
+
+Excellent against large targets.
+
+---
+
+## 9.22 YUKI TSUKUMO
+
+**Fantasy:** A special-grade physical powerhouse whose Star Rage manipulation turns ordinary attacks into devastating mass-enhanced impacts.
+
+**Archetype:** Aerial Bruiser / Heavy Hitter.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Very high.
+
+### Passive — Star Rage
+
+Yuki modifies virtual mass through her technique.
+
+### Moveset
+
+1. Garuda Strike.
+2. Virtual Mass Punch.
+3. Garuda Whip.
+4. Mass-Enhanced Kick.
+
+### Ultimate
+
+**Star Rage: Maximum Output.**
+
+### Domain
+
+Yuki's ability to use Domain Expansion is established, but her actual Domain is never demonstrated.
+
+No fabricated Domain should be created.
+
+Alternative: **Star Rage Maximum State**.
+
+### Awakening — Star Rage Unleashed
+
+1. Maximum Virtual Mass.
+2. Garuda Combination.
+3. Enhanced Mass Strike.
+4. Maximum Impact.
+
+**Awakened Ultimate:** Star Rage: Catastrophic Impact.
+
+### Strengths
+
+- Exceptional physical damage.
+- Strong aerial combat.
+- Powerful environmental interactions.
+
+### Weaknesses
+
+- High commitment.
+- Limited conventional zoning.
+- Some attacks require positioning.
+
+### PvP Role
+
+Heavy physical powerhouse.
+
+### PvE Role
+
+Exceptional against large bosses.
+
+---
+
+## 9.23 KENJAKU
+
+**Fantasy:** An ancient mastermind whose greatest strength is the ability to combine techniques and manipulate the circumstances of a battle.
+
+**Archetype:** Technical Controller / Summoner / Hybrid.
+
+**Difficulty:** Expert.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Ancient Sorcerer
+
+Kenjaku has extensive knowledge of cursed techniques and combat systems.
+
+### Moveset
+
+1. Cursed Spirit Manipulation.
+2. Maximum Uzumaki.
+3. Antigravity System.
+4. Technique Combination.
+
+### Ultimate
+
+**Maximum Uzumaki: Special Grade Collection.**
+
+### Domain — Womb Profusion
+
+A barrierless Domain with a powerful technique-imbued sure-hit.
+
+### Awakening — Maximum Technique Control
+
+1. Advanced Cursed Spirit Manipulation.
+2. Antigravity Reversal.
+3. Maximum Uzumaki.
+4. Technique Combination.
+
+**Awakened Ultimate:** Womb Profusion: Maximum Output.
+
+### Strengths
+
+- Exceptional versatility.
+- Strong area control.
+- Excellent summon combinations.
+
+### Weaknesses
+
+- Requires resource management.
+- Complex ability interactions.
+- Vulnerable during major technique commitments.
+
+### PvP Role
+
+High-skill hybrid controller.
+
+### PvE Role
+
+Exceptional against multi-phase bosses.
+
+---
+
+## 9.24 HANAMI
+
+**Fantasy:** A durable disaster curse who manipulates vegetation and overwhelms enemies through environmental control.
+
+**Archetype:** Nature Tank / Area Controller.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** High.
+
+### Passive — Cursed Plant Life
+
+Hanami benefits from environmental vegetation and nature-based techniques.
+
+### Moveset
+
+1. Cursed Buds.
+2. Root Snare.
+3. Wooden Assault.
+4. Flower Field.
+
+### Ultimate
+
+**Disaster Plant Eruption.**
+
+### Domain
+
+Hanami's Domain was attempted but never fully demonstrated in the manga.
+
+It should not be presented as a fully established playable Domain.
+
+Alternative: **Disaster Plant Battlefield State**.
+
+### Awakening — Disaster Curse Unleashed
+
+1. Advanced Root Manipulation.
+2. Maximum Cursed Buds.
+3. Plant Armor.
+4. Maximum Wooden Assault.
+
+### Strengths
+
+- Excellent durability.
+- Area control.
+- Strong environmental synergy.
+
+### Weaknesses
+
+- Slower movement.
+- Less effective against highly mobile enemies.
+
+### PvP Role
+
+Defensive area controller.
+
+### PvE Role
+
+Excellent for protecting teammates.
+
+---
+
+## 9.25 TAKAKO URO
+
+**Fantasy:** A spatial manipulator who treats the sky as a tangible surface and bends the battlefield around her opponents.
+
+**Archetype:** Spatial Controller / Evasive Technical Fighter.
+
+**Difficulty:** Expert.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — Sky Manipulation
+
+Uro manipulates the surface of the sky.
+
+Her defense, attacks, and movement all rely on spatial manipulation.
+
+### Moveset
+
+1. **Thin Ice Breaker:** Shatters manipulated space into a powerful attack.
+2. **Sky Distortion:** Redirects incoming attacks.
+3. **Spatial Surface Control:** Manipulates the surrounding space to reposition.
+4. **Sky Fold:** Creates an offensive spatial distortion.
+
+### Ultimate
+
+**Maximum Sky Manipulation.**
+
+A cinematic sequence that uses distorted spatial surfaces to create a powerful combination.
+
+### Domain
+
+Uro attempted Domain Expansion during the Sendai three-way clash.
+
+Its name and sure-hit effect remain unknown.
+
+Do not invent them.
+
+Alternative: **Sky Manipulation Overdrive**.
+
+### Awakening — Advanced Spatial Control
+
+1. Maximum Thin Ice Breaker.
+2. Advanced Sky Distortion.
+3. Spatial Counter.
+4. Aerial Surface Manipulation.
+
+**Awakened Ultimate:** Sky Manipulation: Maximum Distortion.
+
+### Strengths
+
+- Excellent defensive manipulation.
+- Difficult to approach.
+- Unique movement.
+- Strong counterattacks.
+
+### Weaknesses
+
+- Requires spatial awareness.
+- High execution demand.
+- Some attacks require precise positioning.
+
+### Combo Philosophy
+
+Uro converts defensive spatial manipulation into offensive opportunities.
+
+### PvP Role
+
+Technical defensive controller.
+
+### PvE Role
+
+Excellent against projectile-heavy bosses.
+
+### Hidden Tech
+
+Advanced players can redirect environmental interactions to create unexpected approach angles.
+
+### Team Synergy
+
+Yuta, Ryu, Todo.
+
+---
+
+## 9.26 DAGON
+
+**Fantasy:** An oceanic disaster curse who overwhelms enemies with water manipulation and endless shikigami attacks.
+
+**Archetype:** Summoner / Zoner / Area Denial.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** High.
+
+### Passive — Oceanic Curse
+
+Dagon gains improved technique interactions in water-affected environments.
+
+### Moveset
+
+1. Water Projectile.
+2. Shikigami Summon.
+3. Death Swarm.
+4. Water Manipulation.
+
+### Ultimate
+
+**Maximum Death Swarm.**
+
+### Domain — Horizon of the Captivating Skandha
+
+A beach-like Domain that creates an overwhelming environment filled with aquatic shikigami.
+
+Its sure-hit behavior is represented through the established unavoidable shikigami attacks.
+
+### Awakening — Fully Realized Disaster Curse
+
+1. Maximum Water Manipulation.
+2. Enhanced Death Swarm.
+3. Shikigami Barrage.
+4. Oceanic Pressure.
+
+**Awakened Ultimate:** Horizon of the Captivating Skandha: Maximum Swarm.
+
+### Strengths
+
+- Strong area coverage.
+- Excellent summon pressure.
+- Effective against multiple opponents.
+- Strong environmental control.
+
+### Weaknesses
+
+- Summon dependence.
+- Vulnerability during certain large attacks.
+- Less effective when forced into immediate close-range pressure.
+
+### PvP Role
+
+Area-denial specialist.
+
+### PvE Role
+
+Excellent against groups and objective encounters.
+
+---
+
+## 9.27 MEI MEI
+
+**Fantasy:** A calculating Grade 1 sorcerer who converts precision, strategic positioning, and Black Bird Manipulation into devastating attacks.
+
+**Archetype:** Tactical Zoner / Precision Assassin.
+
+**Difficulty:** Intermediate.  
+**Skill Ceiling:** Very high.
+
+### Passive — Black Bird Manipulation
+
+Mei Mei commands controlled crows.
+
+Bird positioning creates additional offensive opportunities.
+
+### Moveset
+
+1. Black Bird Reconnaissance.
+2. Crow Assault.
+3. Axe Combination.
+4. Bird Strike.
+
+### Ultimate
+
+**Bird Strike.**
+
+A powerful crow-based attack with cinematic impact.
+
+### Domain
+
+No demonstrated Domain Expansion.
+
+Alternative: **Black Bird Network**, a battlefield-information and targeting state.
+
+### Awakening — Maximum Bird Manipulation
+
+1. Advanced Crow Reconnaissance.
+2. Multi-Crow Assault.
+3. Maximum Bird Strike.
+4. Axe Execution.
+
+**Awakened Ultimate:** Bird Strike: Maximum Convergence.
+
+### Strengths
+
+- Strong ranged pressure.
+- Excellent target awareness.
+- High burst potential.
+- Good team support.
+
+### Weaknesses
+
+- Requires crow positioning.
+- Can struggle under constant close-range pressure.
+- Vulnerable when her setup is disrupted.
+
+### PvP Role
+
+Tactical ranged specialist.
+
+### PvE Role
+
+Excellent reconnaissance and boss weak-point damage.
+
+### Hidden Tech
+
+Crow positioning can be used to prepare attacks from unexpected angles.
+
+### Team Synergy
+
+Ui Ui, Kusakabe, Yuta.
+
+---
+
+## 9.28 ATSUYA KUSAKABE
+
+**Fantasy:** A highly skilled Grade 1 sorcerer whose extraordinary swordsmanship and defensive fundamentals make him dangerous despite lacking an innate cursed technique.
+
+**Archetype:** Defensive Sword Specialist / Counterfighter.
+
+**Difficulty:** Beginner-friendly.  
+**Skill Ceiling:** Extremely high.
+
+### Passive — New Shadow Style
+
+Kusakabe specializes in exceptional sword fundamentals and Simple Domain applications.
+
+### Moveset
+
+1. Quick Draw.
+2. Batto Sword Drawing.
+3. Simple Domain.
+4. New Shadow Style Counter.
+
+### Ultimate
+
+**New Shadow Style: Maximum Sword Combination.**
+
+### Domain
+
+No Domain Expansion.
+
+His defining alternative is his exceptional mastery of Simple Domain.
+
+### Awakening — New Shadow Style Mastery
+
+1. Advanced Quick Draw.
+2. Enhanced Batto.
+3. Simple Domain Counter.
+4. Maximum Sword Sequence.
+
+**Awakened Ultimate:** New Shadow Style: Absolute Defense.
+
+### Strengths
+
+- Exceptional defensive fundamentals.
+- Strong counterattacks.
+- Reliable close-range damage.
+- Effective against technique-heavy opponents.
+
+### Weaknesses
+
+- Limited supernatural range.
+- Less explosive than special-grade characters.
+- Requires precise defensive timing.
+
+### Combo Philosophy
+
+Kusakabe rewards patience and defensive reads.
+
+### PvP Role
+
+Counterfighter and defensive specialist.
+
+### PvE Role
+
+Excellent against predictable boss attacks.
+
+### Hidden Tech
+
+Simple Domain can create specialized counter opportunities when timed against appropriate incoming techniques.
+
+### Team Synergy
+
+Mei Mei, Nanami, Gojo.
+
+---
+
+## 9.29 URAUME
+
+**Fantasy:** Sukuna's devoted ancient sorcerer and a powerful ice manipulator who controls space through freezing techniques.
+
+**Archetype:** Ice Controller / Zoner / Crowd Control.
+
+**Difficulty:** Advanced.  
+**Skill Ceiling:** Very high.
+
+### Passive — Ice Formation
+
+Uraume's ice techniques create persistent battlefield pressure.
+
+### Moveset
+
+1. Frost Calm.
+2. Ice Formation.
+3. Icefall.
+4. Maximum Ice Barrage.
+
+### Ultimate
+
+**Maximum Ice Technique: Frozen Catastrophe.**
+
+### Domain
+
+No demonstrated Domain Expansion.
+
+Alternative: **Maximum Ice Formation State**.
+
+### Awakening — Maximum Ice Output
+
+1. Enhanced Frost Calm.
+2. Advanced Icefall.
+3. Frozen Battlefield.
+4. Maximum Ice Formation.
+
+**Awakened Ultimate:** Maximum Ice Technique: Absolute Zero Assault.
+
+### Strengths
+
+- Exceptional area control.
+- Strong ranged pressure.
+- Excellent crowd control.
+- Powerful environmental interaction.
+
+### Weaknesses
+
+- Some attacks require preparation.
+- Vulnerable to aggressive close-range fighters.
+- High-output techniques create commitment windows.
+
+### PvP Role
+
+Ice-based battlefield controller.
+
+### PvE Role
+
+Excellent against large groups and multi-target encounters.
+
+### Character Interactions
+
+- Sukuna.
+- Hakari.
+- Gojo.
+- Kenjaku.
+
+---
+
+# 10. CHARACTER INTERACTION SYSTEM
+
+## 10.1 Philosophy
+
+Relationships and rivalries are an important part of Jujutsu Kaisen.
+
+Characters should acknowledge each other.
+
+Special interactions should make the roster feel connected rather than like a collection of isolated fighters.
+
+## 10.2 Interaction Types
+
+Every major relationship can support:
+
+- Special intros.
+- Unique dialogue.
+- Combat-specific voice lines.
+- Unique clash animations.
+- Special finishers.
+- Story sequences.
+- Team combination animations.
+
+## 10.3 Priority Interactions
+
+| Characters | Interaction |
+|---|---|
+| Yuji / Choso | Brotherly combat |
+| Gojo / Toji | Historic confrontation |
+| Gojo / Sukuna | Rivalry and Domain clash |
+| Yuji / Sukuna | Hostile internal connection |
+| Megumi / Sukuna | Vessel and possession-related dialogue |
+| Hakari / Kashimo | Mutual combat recognition |
+| Naoya / Maki | Clan rivalry |
+| Mahito / Yuji | Personal hatred |
+| Yuta / Gojo | Student and mentor |
+| Todo / Yuji | Best Friend combination |
+| Sukuna / Uraume | Master and attendant |
+| Yuta / Ryu | Sendai rivalry |
+| Uro / Ryu | Sendai confrontation |
+| Kenjaku / Choso | Death Painting history |
+| Toji / Megumi | Family recognition |
+| Geto / Gojo | Former friendship |
+| Nanami / Yuji | Mentor relationship |
+| Dagon / Toji | Shibuya encounter |
+
+## 10.4 Special Finisher System
+
+Certain character combinations unlock unique finishing animations.
+
+These should be rare enough to remain exciting.
+
+They should not replace standard ultimate animations or become mandatory for optimal play.
+
+---
+
+# 11. OPEN WORLD
+
+## 11.1 Design Philosophy
+
+The Open World is not an optional collection of empty environments.
+
+It is an essential part of Cursed Legacy.
+
+It provides:
+
+- Exploration.
+- Character progression.
+- Social interaction.
+- PvE activities.
+- World events.
+- Boss encounters.
+- Collectibles.
+- Story content.
+- Character mastery opportunities.
+
+Players should have meaningful reasons to return even after completing the main campaign.
+
+## 11.2 Main Locations
+
+### Tokyo
+
+A large interconnected urban environment.
+
+Features:
+
+- Residential districts.
+- Commercial streets.
+- Rooftops.
+- Underground passages.
+- Hidden cursed locations.
+- Dynamic curse encounters.
+
+### Shibuya
+
+A major exploration and combat region.
+
+Features:
+
+- Shibuya Station.
+- Underground areas.
+- Shopping districts.
+- Destructible structures.
+- Special Grade incidents.
+- Story-specific locations.
+
+### Tokyo Jujutsu High
+
+The primary social and training hub.
+
+Activities:
+
+- Training.
+- Character interactions.
+- Mission selection.
+- Equipment and cosmetic management.
+- Story conversations.
+- PvE preparation.
+
+### Culling Game Colonies
+
+Separate exploration regions with specialized challenges.
+
+Features:
+
+- Player encounters.
+- Cursed spirits.
+- Colony rules.
+- Rare rewards.
+- High-level contracts.
+- Special boss encounters.
+
+### Hidden Curse Zones
+
+Secret locations containing stronger cursed spirits, rare collectibles, and unusual events.
+
+## 11.3 Dynamic World Events
+
+The world must feel active.
+
+Events include:
+
+**Special Grade Incidents**
+
+Powerful cursed spirits appear in specific locations.
+
+Players can cooperate to defeat them.
+
+**Domain Outbreaks**
+
+An unstable Domain manifestation affects part of the map.
+
+Players must survive its mechanics or defeat the source.
+
+**Roaming Bosses**
+
+Powerful enemies travel between locations.
+
+Their movement and behavior change depending on player interaction.
+
+**Rare Curse Manifestations**
+
+Uncommon cursed spirits appear under special world conditions.
+
+**World Destruction Events**
+
+Major encounters can temporarily damage sections of the environment.
+
+**Time-Based Encounters**
+
+Some bosses, contracts, and collectibles appear during specific in-game periods.
+
+## 11.4 Faction Reputation
+
+Players build relationships with factions through activities.
+
+Potential factions:
+
+- Tokyo Jujutsu High.
+- Kyoto Jujutsu High.
+- Independent Sorcerers.
+- Culling Game Participants.
+- Curse User Groups.
+- Specialized Investigation Teams.
+
+Reputation unlocks:
+
+- Contracts.
+- Cosmetic rewards.
+- Side stories.
+- Training encounters.
+- Unique dialogue.
+- Access to restricted areas.
+
+## 11.5 Contract Chains
+
+Contracts are connected mission sequences.
+
+Examples:
+
+- Investigate a missing sorcerer.
+- Track a Special Grade curse.
+- Protect a civilian location.
+- Recover a cursed object.
+- Defeat a roaming boss.
+- Investigate a Domain outbreak.
+
+Longer chains introduce recurring enemies and narrative consequences.
+
+---
+
+# 12. STORY CAMPAIGN
+
+## 12.1 Campaign Structure
+
+The Story Campaign has two major components.
+
+1. Canon Story Retellings.
+2. Original Post-Shinjuku Storyline.
+
+Both should use high-quality cinematic presentation.
+
+## 12.2 Canon Story Retellings
+
+Major story arcs:
+
+- Early Jujutsu High.
+- Cursed Womb.
+- Kyoto Goodwill Event.
+- Death Painting.
+- Hidden Inventory.
+- Shibuya Incident.
+- Culling Game.
+- Shinjuku Showdown.
+
+The campaign should prioritize meaningful playable encounters rather than simply recreating every scene.
+
+Important battles should include:
+
+- Gojo versus Toji.
+- Yuji versus Mahito.
+- Gojo versus Sukuna.
+- Hakari versus Kashimo.
+- Maki versus Naoya.
+- Yuta versus Ryu and Uro.
+- Sukuna versus Mahoraga.
+
+## 12.3 Original Post-Shinjuku Storyline
+
+The original campaign continues after the Shinjuku conflict.
+
+It must feel like a natural continuation of Jujutsu Kaisen rather than a disconnected crossover story.
+
+### Central Premise
+
+The aftermath of the Shinjuku conflict creates an unstable supernatural landscape.
+
+Cursed energy activity changes across multiple regions.
+
+Previously contained cursed locations begin experiencing unusual manifestations.
+
+The remaining sorcerers investigate a growing phenomenon connected to the consequences of the Culling Game and the destruction left by the final battle.
+
+### Original Villains
+
+Introduce original antagonists with:
+
+- Distinct personalities.
+- Clear motivations.
+- Canon-compatible techniques.
+- Established limitations.
+- Individual combat identities.
+- Unique Domain concepts only where justified within their fictional background.
+
+### New Special Grade Curses
+
+Each major new curse should have a distinct thematic origin.
+
+Examples of conceptual directions:
+
+- Fear of abandonment.
+- Fear of isolation.
+- Fear of technological dependence.
+- Fear of catastrophic environmental change.
+
+These are creative directions, not existing canon characters.
+
+### Original Factions
+
+Create groups with competing philosophies about the future of jujutsu society.
+
+Their conflicts should involve:
+
+- Control of cursed objects.
+- Treatment of cursed spirits.
+- The future of sorcerers.
+- The aftermath of the Culling Game.
+- The relationship between humans and cursed energy.
+
+### Story Progression
+
+The original campaign should include:
+
+1. Investigation.
+2. Regional incidents.
+3. Faction conflict.
+4. Special Grade encounters.
+5. Character-specific storylines.
+6. Major boss confrontations.
+7. Multi-stage final battle.
+
+### New Playable Characters
+
+New characters must be introduced through the story.
+
+They should not be added merely to increase roster size.
+
+Every addition must contribute to gameplay, story, or both.
+
+---
+
+# 13. PVE SYSTEMS
+
+## 13.1 PvE Philosophy
+
+PvE should be a substantial part of the experience without replacing the central importance of PvP.
+
+It must remain worthwhile after hundreds of hours.
+
+## 13.2 Boss AI
+
+Bosses should not behave like oversized ordinary enemies.
+
+They require:
+
+- Unique attack patterns.
+- Multiple phases.
+- Adaptive behavior.
+- Environmental interactions.
+- Special defensive states.
+- Cinematic transitions.
+- Unique vulnerabilities.
+
+## 13.3 Boss Phases
+
+A typical Special Grade boss encounter includes:
+
+**Phase 1 — Introduction**
+
+The boss establishes its fighting style.
+
+**Phase 2 — Escalation**
+
+New techniques and attack patterns appear.
+
+**Phase 3 — Transformation**
+
+The boss changes behavior or enters an enhanced state.
+
+**Phase 4 — Final Assault**
+
+The player must use everything learned during the encounter.
+
+Not every boss requires four phases.
+
+The number should reflect its narrative and gameplay significance.
+
+## 13.4 Major Boss Encounters
+
+Examples:
+
+- Mahoraga.
+- Sukuna.
+- Kenjaku.
+- Mahito.
+- Jogo.
+- Dagon.
+- Cursed Naoya.
+- Special Grade original curses.
+
+### Mahoraga
+
+A learning-based boss.
+
+The player must recognize and respond to its adaptation.
+
+Repeating the same attack pattern becomes increasingly ineffective.
+
+### Sukuna
+
+A multi-stage encounter emphasizing slashes, fire, spatial attacks, and Domain pressure.
+
+### Mahito
+
+A transformation-focused encounter with changing attack properties.
+
+### Cursed Naoya
+
+A movement and timing encounter that tests player reactions and positioning.
+
+## 13.5 Special Grade Hunts
+
+Players receive contracts to investigate and defeat powerful cursed spirits.
+
+Hunts can include:
+
+- Investigation.
+- Tracking.
+- Preparation.
+- Encounter.
+- Boss fight.
+- Extraction.
+- Rewards.
+
+## 13.6 Cooperative PvE
+
+Support 1–4 players.
+
+Cooperative content includes:
+
+- Shibuya Survival.
+- Special Grade Hunts.
+- Boss Rush.
+- Culling Game challenges.
+- Domain Outbreaks.
+- Contract chains.
+- Endless Curse Waves.
+
+## 13.7 Co-op Synergy
+
+Characters should benefit from fighting together.
+
+Examples:
+
+- Todo repositions teammates and enemies.
+- Choso supports Yuji through coordinated attacks.
+- Yuta and Rika provide combined pressure.
+- Gojo controls enemy positioning for allies.
+- Hakari provides aggressive frontline pressure.
+- Uraume controls groups through ice.
+- Kusakabe protects allies with defensive techniques.
+
+Synergy should reward cooperation without making specific teams mandatory.
+
+## 13.8 Endless PvE
+
+Endless modes provide long-term replayability.
+
+Features:
+
+- Escalating enemy strength.
+- Randomized encounter combinations.
+- Optional difficulty modifiers.
+- Boss interruptions.
+- Team challenges.
+- Character-specific rewards.
+- Performance-based rankings.
+
+---
+
+# 14. PROGRESSION AND CHARACTER MASTERY
+
+## 14.1 Character Mastery
+
+Each character has an independent mastery progression.
+
+Mastery rewards include:
+
+- Alternate costumes.
+- Voice-line variants.
+- Intro animations.
+- Finisher variations.
+- Victory poses.
+- Cosmetic effects.
+- Character titles.
+- Profile customization.
+
+Progression must reward playing the character rather than requiring repetitive grinding.
+
+## 14.2 Unlockable Forms
+
+Examples:
+
+- Gojo: Blindfolded and unsealed appearances.
+- Yuji: Early-series and Shinjuku-era versions.
+- Naoya: Human and cursed-spirit forms.
+- Maki: Different manga-era appearances.
+- Sukuna: Different incarnations and forms.
+- Hakari: Jackpot presentation.
+- Yuta: Different Rika manifestation appearances.
+
+These can be cosmetic variations or separate gameplay variants where the mechanics materially differ.
+
+## 14.3 Cosmetic Progression
+
+Cosmetics should preserve character identity.
+
+Examples:
+
+- Outfits.
+- Accessories.
+- Victory poses.
+- Intro sequences.
+- Aura colors.
+- Titles.
+- Profile backgrounds.
+- Emotes.
+
+Avoid selling gameplay advantages.
+
+---
+
+# 15. MULTIPLAYER ARCHITECTURE
+
+## 15.1 Online Infrastructure
+
+The game must support reliable multiplayer combat.
+
+Core requirements:
+
+- Dedicated servers for larger modes.
+- Rollback-oriented architecture for competitive combat where feasible.
+- Server-authoritative validation for persistent progression.
+- Latency compensation.
+- Reconnection support.
+- Matchmaking.
+- Private lobbies.
+
+## 15.2 Multiplayer Modes
+
+- Ranked 1v1.
+- Ranked 2v2.
+- Casual battles.
+- Free-for-All.
+- Cooperative PvE.
+- Boss Rush.
+- Custom tournaments.
+- Private friend lobbies.
+
+## 15.3 Anti-Cheat
+
+The system must validate:
+
+- Movement.
+- Damage.
+- Ability activation.
+- Cooldowns.
+- Resource expenditure.
+- Character state transitions.
+- Match results.
+
+## 15.4 Cross-Platform Considerations
+
+Where supported, platforms should share progression and matchmaking infrastructure.
+
+Input-based matchmaking options should be available where necessary.
+
+---
+
+# 16. CAMERA, ANIMATION AND PRESENTATION
+
+## 16.1 Camera
+
+Dynamic third-person camera.
+
+Features:
+
+- Lock-on.
+- Soft target assistance.
+- Vertical tracking.
+- Multi-opponent framing.
+- Cinematic ultimate cameras.
+- Domain transitions.
+- Environmental awareness.
+
+The camera must remain readable during destruction-heavy encounters.
+
+## 16.2 Animation
+
+Every major character requires bespoke animations.
+
+Priorities:
+
+- Light attacks.
+- Heavy attacks.
+- Air combos.
+- Movement.
+- Defensive actions.
+- Technique startup.
+- Technique recovery.
+- Awakening.
+- Ultimate attacks.
+- Domain activation.
+- Finishers.
+- Character interactions.
+
+Reuse should be limited to appropriate foundational movement.
+
+Major attacks must preserve character identity.
+
+## 16.3 Combat Impact
+
+Combat presentation must include:
+
+- Hitstop.
+- Screen shake.
+- Camera impact.
+- Impact frames.
+- Directional motion blur.
+- Speed ramps.
+- Particle effects.
+- Audio punch.
+- Character-specific hit reactions.
+- Cinematic finishing sequences.
+
+Impact must be strong without compromising visibility.
+
+## 16.4 Black Flash Presentation
+
+Black Flash deserves its own presentation standard.
+
+Each character should have:
+
+- Unique activation animation.
+- Signature impact framing.
+- Character-specific audio.
+- Distinct lightning treatment.
+- Appropriate voice line.
+- Unique follow-up behavior.
+
+## 16.5 Domain Presentation
+
+Every confirmed Domain receives bespoke presentation.
+
+The transformation should affect:
+
+- Lighting.
+- Environment.
+- Geometry.
+- Skybox.
+- Audio.
+- Camera.
+- Character animations.
+- Visual effects.
+
+A Domain must feel like a major event.
+
+---
+
+# 17. AUDIO DESIGN
+
+## 17.1 Music
+
+Dynamic music responds to:
+
+- Combat intensity.
+- Awakening.
+- Domain activation.
+- Boss phases.
+- Environmental destruction.
+- Victory and defeat.
+
+## 17.2 Sound Effects
+
+Every attack should have a recognizable audio identity.
+
+Priorities:
+
+- Physical impacts.
+- Cursed-energy attacks.
+- Environmental destruction.
+- Black Flash.
+- Domain transitions.
+- RCT.
+- Character movement.
+- Boss attacks.
+
+## 17.3 Voice Acting
+
+Voice acting should include:
+
+- Character-specific combat dialogue.
+- Awakening lines.
+- Ultimate activation lines.
+- Domain activation lines.
+- Rival interactions.
+- Victory dialogue.
+- Defeat dialogue.
+- PvE interactions.
+
+---
+
+# 18. USER INTERFACE
+
+## 18.1 HUD
+
+Display:
+
+- Health.
+- Cursed Energy.
+- Ultimate gauge.
+- Domain gauge where applicable.
+- Skill cooldowns.
+- Character-specific resources.
+- Awakening state.
+- Combo information.
+
+Avoid clutter.
+
+## 18.2 Character Selection
+
+Character select should feature:
+
+- Full 3D character models.
+- Alternate forms.
+- Character descriptions.
+- Archetypes.
+- Difficulty indicators.
+- Signature poses.
+- Voice previews.
+- Special interaction previews.
+
+## 18.3 Training Interface
+
+Advanced players can access:
+
+- Frame data.
+- Hitbox visualization.
+- Combo recording.
+- Damage breakdown.
+- Resource tracking.
+- Domain practice.
+- Black Flash practice.
+
+---
+
+# 19. TECHNICAL ARCHITECTURE
+
+## 19.1 Recommended Engine
+
+**Unreal Engine 5** is the recommended primary engine.
+
+Reasons:
+
+- High-quality 3D rendering.
+- Advanced lighting.
+- Destruction systems.
+- Animation tools.
+- Physics support.
+- Multiplayer infrastructure.
+- Large-world development capabilities.
+- Strong cinematic workflow.
+
+The architecture should remain modular enough to avoid unnecessary dependence on engine-specific gameplay assumptions.
+
+## 19.2 Core Systems
+
+Recommended modules:
+
+- Character Controller.
+- Character Ability System.
+- Combat State Machine.
+- Resource Manager.
+- Damage System.
+- Status Effect System.
+- Domain Manager.
+- Awakening Manager.
+- Destruction Manager.
+- AI Behavior System.
+- Boss Encounter Manager.
+- Multiplayer Session Manager.
+- Progression Manager.
+- Open World Event Manager.
+- Dialogue System.
+- Animation Controller.
+- Audio Manager.
+
+## 19.3 Data-Driven Characters
+
+Character abilities should be data-driven.
+
+Each ability should define:
+
+- Activation requirements.
+- Resource costs.
+- Cooldowns.
+- Animation references.
+- Hitbox definitions.
+- Damage behavior.
+- Status effects.
+- Cancel windows.
+- Environmental interactions.
+- AI usage rules.
+
+Character-specific logic should be implemented through modular components rather than duplicating entire combat systems.
+
+## 19.4 Character State Machines
+
+Each character requires a state machine capable of managing:
+
+- Idle.
+- Movement.
+- Attacking.
+- Blocking.
+- Dodging.
+- Hit reactions.
+- Knockdown.
+- Awakening.
+- Burnout.
+- Domain activation.
+- Transformation.
+- Recovery.
+
+Unique character states should extend the shared framework.
+
+## 19.5 Destruction Architecture
+
+Use a hybrid destruction model.
+
+- Deterministic structural damage.
+- Selective physics simulation.
+- Persistent visual damage states.
+- Optimized debris pooling.
+- Server-authoritative major destruction events.
+- Client-side cosmetic particles.
+
+Avoid fully simulating every fragment.
+
+## 19.6 Performance Targets
+
+Target:
+
+- 60 FPS on supported mid-range PC hardware.
+- Stable performance in multiplayer.
+- Scalable destruction quality.
+- Configurable particle density.
+- Adaptive shadow quality.
+- Scalable environmental simulation.
+
+Mobile support should be treated as a separate optimization target rather than compromising the primary PC and console experience.
+
+---
+
+# 20. DEVELOPMENT PRIORITIES
+
+## Phase 1 — Combat Foundation
+
+Build:
+
+- Character movement.
+- Camera.
+- Basic attacks.
+- Defense.
+- Cursed Energy.
+- Hit detection.
+- Combo framework.
+- Damage system.
+
+## Phase 2 — First Playable Characters
+
+Create complete reference implementations for:
+
+- Yuji.
+- Gojo.
+- Nanami.
+
+These characters establish the baseline architecture.
+
+## Phase 3 — Signature Systems
+
+Implement:
+
+- Black Flash.
+- Awakening.
+- Domain Expansion.
+- Domain counters.
+- Character-specific resources.
+- Environmental destruction.
+
+## Phase 4 — Multiplayer
+
+Implement:
+
+- Online matches.
+- Matchmaking.
+- Network synchronization.
+- Combat validation.
+- Replay functionality.
+
+## Phase 5 — Expanded Roster
+
+Build the remaining characters using the established data-driven architecture.
+
+Each character must pass:
+
+- Combat identity review.
+- Canon accuracy review.
+- Animation review.
+- PvP testing.
+- PvE testing.
+
+## Phase 6 — PvE and Open World
+
+Implement:
+
+- Open World.
+- Dynamic incidents.
+- Special Grade hunts.
+- Boss AI.
+- Story missions.
+- Cooperative modes.
+
+## Phase 7 — Polish
+
+Finalize:
+
+- Animation.
+- Audio.
+- Visual effects.
+- Camera.
+- Performance.
+- UI.
+- Accessibility.
+- Balance.
+- Quality assurance.
+
+---
+
+# 21. QUALITY STANDARDS
+
+Every major system must pass three evaluations.
+
+### Gameplay Evaluation
+
+Does the mechanic create interesting decisions?
+
+Does it reward mastery?
+
+Does it have meaningful counterplay?
+
+### Canon Evaluation
+
+Does the mechanic accurately represent the character?
+
+Does it contradict established abilities?
+
+Does it incorrectly invent a Domain or technique?
+
+### Technical Evaluation
+
+Can the mechanic run reliably?
+
+Does it scale to multiplayer?
+
+Does it create unnecessary performance costs?
+
+A feature that fails these evaluations must be redesigned.
+
+---
+
+# 22. FINAL DESIGN DIRECTIVES
+
+## 22.1 Character Identity Above Standardization
+
+Do not force every character into the same combat structure.
+
+A character's weaknesses and strengths should reflect their established abilities.
+
+## 22.2 Canon Accuracy Above Spectacle Invention
+
+Do not fabricate Domains for Toji, Maki, Kusakabe, Mei Mei, Nanami, or other characters without established Domain abilities.
+
+Do not invent a sure-hit effect for Uro or Ryu.
+
+Do not present an incomplete or attempted Domain as a fully demonstrated technique.
+
+Do not give every character the same resource system.
+
+Do not introduce abilities simply because they would be convenient for gameplay.
+
+## 22.3 Depth Above Feature Count
+
+Every character must have at least four meaningful active combat moves.
+
+However, additional moves are not automatically better.
+
+A character with four exceptionally designed abilities is preferable to one with ten redundant attacks.
+
+## 22.4 Spectacle Without Losing Readability
+
+Combat must be visually impressive.
+
+However:
+
+- Effects must not obscure important attacks.
+- Camera movement must not destroy player awareness.
+- Destruction must not create excessive performance problems.
+- Ultimate sequences must preserve appropriate player agency.
+
+## 22.5 PvP and PvE Must Support Each Other
+
+Character mastery should transfer between modes.
+
+PvE should provide interesting challenges and progression.
+
+PvP should remain mechanically deep and replayable.
+
+Neither mode should require players to abandon the other.
+
+## 22.6 The World Must Feel Alive
+
+The Open World should contain meaningful encounters, changing events, secrets, and progression opportunities.
+
+It must not become an oversized menu with unnecessary walking.
+
+## 22.7 Every Character Must Be Worth Mastering
+
+The roster should support meaningful differences in:
+
+- Execution.
+- Movement.
+- Resource management.
+- Matchup knowledge.
+- Combo routes.
+- Defensive play.
+- Team synergy.
+
+Players should be able to spend hundreds of hours developing their preferred characters.
+
+---
+
+# 23. FINAL PROJECT VISION
+
+Jujutsu Kaisen: Cursed Legacy should feel like the definitive interactive realization of Jujutsu Kaisen.
+
+It should capture the intensity of the Shibuya Incident, the technical brilliance of the Culling Game, the overwhelming spectacle of Shinjuku, and the individuality of every major sorcerer and cursed spirit.
+
+It should allow players to:
+
+- Experience the characters' abilities.
+- Master their individual combat systems.
+- Fight friends in spectacular battles.
+- Destroy entire sections of the environment.
+- Explore a living Jujutsu Kaisen world.
+- Hunt Special Grade curses.
+- Challenge extraordinary bosses.
+- Experience canon storylines.
+- Discover an original continuation.
+- Build their own mastery of the roster.
+
+The defining principle is simple:
+
+**The player should not feel like they are controlling a generic fighting-game character with Jujutsu Kaisen abilities.**
+
+**They should feel like they are controlling Gojo, Sukuna, Yuji, Toji, Hakari, Naoya, Yuta, or whichever character they choose.**
+
+Every technique should communicate identity.
+
+Every battle should create memorable moments.
+
+Every Domain should feel consequential.
+
+Every Awakening should feel earned.
+
+Every major destruction event should change the battlefield.
+
+Every character should have room for mastery.
+
+And above everything else, the game must be genuinely fun to play.
+
+**JUJUTSU KAISEN: CURSED LEGACY — THE DEFINITIVE JUJUTSU KAISEN EXPERIENCE.**

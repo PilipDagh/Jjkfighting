@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "PrivateUserAccount": {
+      "title": "PrivateUserAccount",
+      "description": "Private user account identity and PII isolated from public gameplay profiles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Provider display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest sign-in."
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "SorcererProfile": {
+      "title": "SorcererProfile",
+      "description": "Publicly non-PII player sorcerer progression, preferred fighter, and synced FPS settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "callsign": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_ '\\-]+$",
+          "description": "In-game Sorcerer callsign."
+        },
+        "favoriteCharacter": {
+          "type": "string",
+          "enum": [
+            "gojo", "yuji", "sukuna", "toji", "hakari",
+            "megumi", "nobara", "maki", "inumaki", "panda",
+            "yuta", "todo", "nanami", "geto", "mahito",
+            "jogo", "naoya", "choso", "higuruma", "kashimo",
+            "ryu", "yuki", "kenjaku", "hanami", "uro",
+            "dagon", "meimei", "kusakabe", "uraume"
+          ],
+          "description": "Default playable sorcerer ID."
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total completed matches."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total victories."
+        },
+        "kills": {
+          "type": "integer",
+          "description": "Total opponent eliminations."
+        },
+        "totalDamageDealt": {
+          "type": "integer",
+          "description": "Cumulative damage inflicted."
+        },
+        "blackFlashes": {
+          "type": "integer",
+          "description": "Total Black Flashes landed."
+        },
+        "mouseSensitivity": {
+          "type": "number",
+          "description": "FPS mouse sensitivity multiplier (0.3 - 2.5)."
+        },
+        "fov": {
+          "type": "integer",
+          "description": "First-person camera field of view (65 - 105)."
+        },
+        "invertY": {
+          "type": "boolean",
+          "description": "Invert FPS Y-axis look."
+        },
+        "muted": {
+          "type": "boolean",
+          "description": "Mute WebAudio synth SFX."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "callsign",
+        "favoriteCharacter",
+        "matchesPlayed",
+        "wins",
+        "kills",
+        "totalDamageDealt",
+        "blackFlashes",
+        "mouseSensitivity",
+        "fov",
+        "invertY",
+        "muted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Individual Shibuya match summary saved for player career history.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "callsign": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_ '\\-]+$",
+          "description": "Callsign used in this match."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["multiplayer", "versus", "boss_hunt", "training"],
+          "description": "Game mode played."
+        },
+        "characterId": {
+          "type": "string",
+          "enum": [
+            "gojo", "yuji", "sukuna", "toji", "hakari",
+            "megumi", "nobara", "maki", "inumaki", "panda",
+            "yuta", "todo", "nanami", "geto", "mahito",
+            "jogo", "naoya", "choso", "higuruma", "kashimo",
+            "ryu", "yuki", "kenjaku", "hanami", "uro",
+            "dagon", "meimei", "kusakabe", "uraume"
+          ],
+          "description": "Fighter selected by the player."
+        },
+        "opponentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Primary opponent or lobby winner name."
+        },
+        "isVictory": {
+          "type": "boolean",
+          "description": "Whether the player won the match."
+        },
+        "kills": {
+          "type": "integer",
+          "description": "Eliminations scored in the match."
+        },
+        "damageDealt": {
+          "type": "integer",
+          "description": "Damage dealt during the match."
+        },
+        "blackFlashes": {
+          "type": "integer",
+          "description": "Black Flashes landed during the match."
+        },
+        "clearTimeSec": {
+          "type": "number",
+          "description": "Match duration in seconds."
+        },
+        "structuresCollapsed": {
+          "type": "integer",
+          "description": "Shibuya structures collapsed during the match."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when match ended."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "callsign",
+        "mode",
+        "characterId",
+        "opponentName",
+        "isVictory",
+        "kills",
+        "damageDealt",
+        "blackFlashes",
+        "clearTimeSec",
+        "structuresCollapsed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUserAccount" },
+      "description": "Owner-only PII record storing verified email and display name."
+    },
+    "/sorcerers/{sorcererId}": {
+      "schema": { "$ref": "#/entities/SorcererProfile" },
+      "description": "Owner-only sorcerer profile storing callsign, stats, and FPS settings."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Owner-scoped match history log entries."
+    }
+  }
+}

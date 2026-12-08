@@ -1,0 +1,292 @@
+import type { ActionState, GamblePhase, StructureState, StunReason } from '../game/combatEngine.ts';
+import type { PlayableId } from '../game/rosterData.ts';
+
+export type LobbyMode = 'arena_ffa' | 'arena_duel';
+export type LobbyStatus = 'waiting' | 'loading' | 'playing' | 'results';
+
+export interface LobbyPlayerInfo {
+  id: string;
+  name: string;
+  characterId: PlayableId;
+  ready: boolean;
+  connected: boolean;
+  isHost: boolean;
+}
+
+export interface LobbySummary {
+  code: string;
+  name: string;
+  isPublic: boolean;
+  mode: LobbyMode;
+  status: LobbyStatus;
+  hostId: string;
+  hostName: string;
+  maxPlayers: number;
+  winsRequired: number;
+  currentRound: number;
+  roundWins: Record<string, number>;
+  players: LobbyPlayerInfo[];
+  createdAt: number;
+}
+
+export interface NetFighterState {
+  id: string;
+  name: string;
+  characterId: PlayableId;
+  slotIndex: number;
+  alive: boolean;
+  connected: boolean;
+  kills: number;
+  deaths: number;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  yaw: number;
+  pitch: number;
+  hp: number;
+  maxHp: number;
+  ce: number;
+  maxCe: number;
+  awakeningGauge: number;
+  domainGauge: number;
+  isAwakened: boolean;
+  awakeningTimer: number;
+  isJackpot: boolean;
+  jackpotTimer: number;
+  isBurnout: boolean;
+  burnoutTimer: number;
+  simpleDomainTimer: number;
+  blackFlashZoneTimer: number;
+  predatorStateTimer: number;
+  comboCount: number;
+  actionState: ActionState;
+  stunReason: StunReason;
+  guardMeter: number;
+  confiscatedTimer: number;
+  executionerSwordTimer: number;
+  slowTimer: number;
+  currentMoveName: string | null;
+  cooldowns: Record<string, number>;
+  hitFlashTimer: number;
+  invulnTimer: number;
+  totalDamageDealt: number;
+  maxCombo: number;
+  blackFlashesLanded: number;
+  domain02Cooldown: number;
+  megumiSummonCooldown: number;
+  lastProcessedSeq: number;
+}
+
+export interface NetProjectileState {
+  id: string;
+  ownerId: string;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  radius: number;
+  color: string;
+  isPull: boolean;
+}
+
+export type DomainCreatureSpecies = 'piranha' | 'eel' | 'shark';
+
+export interface DomainCreatureState {
+  id: string;
+  species: DomainCreatureSpecies;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vz: number;
+  targetId: string;
+  attackTimer: number;
+  life: number;
+}
+
+export interface NetDomainState {
+  active: boolean;
+  ownerId: string | null;
+  ownerCharacterId: PlayableId | null;
+  ownerName: string;
+  domainName: string;
+  color: string;
+  isOpenBarrier: boolean;
+  centerX: number;
+  centerZ: number;
+  radius: number;
+  remainingTimer: number;
+  clashActive: boolean;
+  clashBalance: number;
+  clashTimer: number;
+  clashDamageOwner: number;
+  clashDamageContender: number;
+  contenderId: string | null;
+  playerDomainName: string;
+  opponentDomainName: string;
+  gamblePhase: GamblePhase;
+  gambleReels: [number, number, number];
+  gambleSpins: number;
+  gambleStageLabel: string;
+  gambleOddsText: string;
+  creatures: DomainCreatureState[];
+  mahitoTelegraphTimer: number;
+  mahitoTelegraphTargetId: string | null;
+}
+
+export interface PlayerStanding {
+  id: string;
+  name: string;
+  characterId: PlayableId;
+  placement: number;
+  kills: number;
+  deaths: number;
+  damageDealt: number;
+  maxCombo: number;
+  blackFlashes: number;
+  hpRemaining: number;
+}
+
+export type CombatActionType =
+  | 'light'
+  | 'heavy'
+  | 'skill1'
+  | 'skill2'
+  | 'skill3'
+  | 'skill4'
+  | 'dash'
+  | 'awaken'
+  | 'finisher'
+  | 'domain'
+  | 'domain_02s'
+  | 'megumi_summon'
+  | 'simple_domain'
+  | 'clash_pulse'
+  | 'black_flash_attempt';
+
+export type ClientToServerMessage =
+  | { type: 'auth:hello'; clientId?: string; playerName: string }
+  | { type: 'lobby:list' }
+  | {
+      type: 'lobby:create';
+      name: string;
+      isPublic: boolean;
+      maxPlayers: number;
+      mode: LobbyMode;
+      winsRequired?: number;
+      characterId: PlayableId;
+      playerName: string;
+    }
+  | { type: 'lobby:join'; code: string; characterId: PlayableId; playerName: string }
+  | { type: 'lobby:leave' }
+  | { type: 'lobby:select_character'; characterId: PlayableId }
+  | { type: 'lobby:toggle_ready' }
+  | { type: 'lobby:start_match' }
+  | { type: 'lobby:return_waiting' }
+  | {
+      type: 'match:input';
+      seq: number;
+      forward: number;
+      right: number;
+      yaw: number;
+      pitch: number;
+      jump: boolean;
+      guard: boolean;
+    }
+  | { type: 'match:action'; action: CombatActionType; yaw: number; pitch: number; summonIndex?: number }
+  | { type: 'match:rematch' }
+  | { type: 'ping'; ts: number };
+
+export interface MatchVfxPayload {
+  kind:
+    | 'hit'
+    | 'heavy'
+    | 'black_flash'
+    | 'guard'
+    | 'perfect_guard'
+    | 'infinity_block'
+    | 'technique'
+    | 'awakening'
+    | 'finisher'
+    | 'domain'
+    | 'domain_02s'
+    | 'jackpot'
+    | 'collapse'
+    | 'ko'
+    | 'callout'
+    | 'orb'
+    | 'teleport'
+    | 'summon';
+  x: number;
+  y: number;
+  z: number;
+  vx?: number;
+  vy?: number;
+  vz?: number;
+  color: string;
+  text?: string;
+  targetId?: string;
+  attackerId?: string;
+  scale?: number;
+  growRate?: number;
+  maxLife?: number;
+}
+
+export interface MatchSnapshotMsg {
+  type: 'match:snapshot';
+  serverTime: number;
+  matchTime: number;
+  roundNumber: number;
+  winsRequired: number;
+  roundWins: Record<string, number>;
+  roundIntermission: boolean;
+  roundWinnerName: string | null;
+  structures: StructureState[];
+  fighters: NetFighterState[];
+  projectiles: NetProjectileState[];
+  domain: NetDomainState;
+  blackFlashWindowForIds: Record<string, { elapsed: number; windowStart: number; windowEnd: number; duration: number }>;
+}
+
+export interface MatchResultsMsg {
+  type: 'match:results';
+  lobbyCode: string;
+  winnerId: string;
+  winnerName: string;
+  winnerCharacterId: PlayableId;
+  winsRequired: number;
+  roundWins: Record<string, number>;
+  matchTime: number;
+  structuresCollapsed: number;
+  standings: PlayerStanding[];
+}
+
+export type ServerToClientMessage =
+  | { type: 'auth:welcome'; playerId: string; reconnected: boolean; lobby: LobbySummary | null }
+  | { type: 'lobby:list_update'; lobbies: LobbySummary[] }
+  | { type: 'lobby:state'; lobby: LobbySummary }
+  | { type: 'lobby:left'; reason?: string }
+  | { type: 'lobby:error'; message: string }
+  | { type: 'match:loading'; lobbyCode: string; countdown: number; fighters: { id: string; name: string; characterId: PlayableId }[] }
+  | MatchSnapshotMsg
+  | { type: 'match:vfx'; event: MatchVfxPayload }
+  | MatchResultsMsg
+  | { type: 'pong'; ts: number; serverTime: number };
+
+export function createShibuyaStructures(): StructureState[] {
+  return [
+    { id: 'bldg_nw', x: -21, z: -18, width: 6.5, depth: 6.5, height: 14, hp: 220, maxHp: 220, stage: 'intact' },
+    { id: 'bldg_ne', x: 21, z: -18, width: 6.5, depth: 6.5, height: 16, hp: 240, maxHp: 240, stage: 'intact' },
+    { id: 'bldg_sw', x: -21, z: 18, width: 6.0, depth: 6.0, height: 12, hp: 200, maxHp: 200, stage: 'intact' },
+    { id: 'bldg_se', x: 21, z: 18, width: 6.0, depth: 6.0, height: 13, hp: 200, maxHp: 200, stage: 'intact' },
+    { id: 'pillar_w', x: -14, z: -8, width: 2.2, depth: 2.2, height: 5.5, hp: 120, maxHp: 120, stage: 'intact' },
+    { id: 'pillar_e', x: 14, z: 8, width: 2.2, depth: 2.2, height: 5.5, hp: 120, maxHp: 120, stage: 'intact' },
+    { id: 'kiosk_n', x: -7, z: -20, width: 4.0, depth: 3.5, height: 5.0, hp: 140, maxHp: 140, stage: 'intact' },
+    { id: 'kiosk_s', x: 7, z: 20, width: 4.0, depth: 3.5, height: 5.0, hp: 140, maxHp: 140, stage: 'intact' },
+  ];
+}

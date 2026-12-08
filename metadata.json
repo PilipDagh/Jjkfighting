@@ -1,0 +1,6 @@
+{
+  "name": "Jujutsu Kaisen: Cursed Legacy",
+  "description": "3D anime arena fighter and destructible Shibuya combat sandbox featuring canon-authentic cursed techniques, Black Flash timing, Domain Clashes, and character dossiers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
