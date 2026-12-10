@@ -5,6 +5,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { WebSocket, WebSocketServer } from 'ws';
 import { MultiplayerServerEngine } from './src/game/multiplayerEngine.ts';
+import { OpenWorldServerEngine } from './src/game/openWorldEngine.ts';
+import { verifyFirebaseIdToken } from './src/server/firebaseAuthVerify.ts';
 import type { ClientToServerMessage, ServerToClientMessage } from './src/shared/protocol.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -48,12 +50,32 @@ async function startServer() {
     },
   });
 
+  const openWorldEngine = new OpenWorldServerEngine({
+    sendToPlayer: (playerId, msg) => {
+      sendJson(playerSockets.get(playerId), msg);
+    },
+  });
+
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, lobbies: engine.getPublicLobbies().length, clients: wss.clients.size });
+    res.json({
+      ok: true,
+      lobbies: engine.getPublicLobbies().length,
+      worldInstances: openWorldEngine.getPublicInstances().length,
+      worldPlayers: openWorldEngine.getTotalPlayerCount(),
+      clients: wss.clients.size,
+    });
   });
 
   app.get('/api/lobbies', (_req, res) => {
     res.json({ lobbies: engine.getPublicLobbies() });
+  });
+
+  app.get('/api/worlds', (_req, res) => {
+    res.json({
+      targetCapacityPerInstance: 100,
+      totalPlayers: openWorldEngine.getTotalPlayerCount(),
+      instances: openWorldEngine.getPublicInstances(),
+    });
   });
 
   wss.on('connection', (ws) => {
@@ -87,19 +109,97 @@ async function startServer() {
               // Replace stale socket on reconnect
               socketToPlayer.delete(oldWs);
             }
+            const prevAuth = openWorldEngine.getConnectionAuth(activeId);
             playerSockets.delete(activeId);
             playerId = msg.clientId;
             socketToPlayer.set(ws, playerId);
             playerSockets.set(playerId, ws);
+            if (prevAuth) {
+              openWorldEngine.setConnectionAuth(playerId, prevAuth);
+            }
           }
           const restoredLobby = engine.handlePlayerReconnect(playerId, msg.playerName || 'Sorcerer');
+          const restoredWorld = openWorldEngine.handlePlayerReconnect(playerId, msg.playerName || 'Sorcerer');
           sendJson(ws, {
             type: 'auth:welcome',
             playerId,
-            reconnected: Boolean(restoredLobby),
+            reconnected: Boolean(restoredLobby || restoredWorld),
             lobby: restoredLobby,
           });
           sendJson(ws, { type: 'lobby:list_update', lobbies: engine.getPublicLobbies() });
+          break;
+        }
+        case 'auth:verify_token': {
+          void verifyFirebaseIdToken(msg.idToken).then((res) => {
+            const currentId = socketToPlayer.get(ws) ?? activeId;
+            if (res.ok && res.user) {
+              openWorldEngine.setConnectionAuth(currentId, {
+                uid: res.user.uid,
+                email: res.user.email,
+                emailVerified: res.user.emailVerified,
+              });
+              sendJson(ws, {
+                type: 'auth:verified',
+                authenticated: true,
+                uid: res.user.uid,
+                email: res.user.email,
+              });
+            } else {
+              openWorldEngine.setConnectionAuth(currentId, null);
+              sendJson(ws, {
+                type: 'auth:verified',
+                authenticated: false,
+                uid: null,
+                email: null,
+                reason: res.reason ?? 'Invalid Firebase ID token.',
+              });
+            }
+          });
+          break;
+        }
+        case 'world:join': {
+          const handleJoin = async () => {
+            const currentId = socketToPlayer.get(ws) ?? activeId;
+            if (msg.idToken) {
+              const verified = await verifyFirebaseIdToken(msg.idToken);
+              if (!verified.ok || !verified.user) {
+                openWorldEngine.setConnectionAuth(currentId, null);
+                sendJson(ws, {
+                  type: 'world:error',
+                  code: 'AUTH_TOKEN_INVALID',
+                  message: verified.reason ?? 'Firebase ID token verification failed.',
+                });
+                return;
+              }
+              openWorldEngine.setConnectionAuth(currentId, {
+                uid: verified.user.uid,
+                email: verified.user.email,
+                emailVerified: verified.user.emailVerified,
+              });
+            }
+            // Leave any competitive lobby before entering Open World
+            engine.leaveLobby(currentId);
+            openWorldEngine.joinWorld({
+              playerId: currentId,
+              playerName: msg.playerName || 'Sorcerer',
+              baseFighterId: msg.baseFighterId,
+              savedProfile: msg.savedProfile,
+              preferredInstanceId: msg.preferredInstanceId,
+            });
+          };
+          void handleJoin();
+          break;
+        }
+        case 'world:leave': {
+          openWorldEngine.leaveWorld(activeId, 'Left Shibuya Open World.');
+          break;
+        }
+        case 'world:input': {
+          openWorldEngine.handleWorldInput(activeId, msg);
+          break;
+        }
+        case 'world:interact': {
+          openWorldEngine.handleInteract(activeId, msg.interactableId);
           break;
         }
         case 'lobby:list': {
@@ -107,6 +207,7 @@ async function startServer() {
           break;
         }
         case 'lobby:create': {
+          openWorldEngine.leaveWorld(activeId);
           const res = engine.createLobby({
             hostId: activeId,
             playerName: msg.playerName,
@@ -123,6 +224,7 @@ async function startServer() {
           break;
         }
         case 'lobby:join': {
+          openWorldEngine.leaveWorld(activeId);
           const res = engine.joinLobby({
             playerId: activeId,
             playerName: msg.playerName,
@@ -185,6 +287,7 @@ async function startServer() {
       if (id && playerSockets.get(id) === ws) {
         playerSockets.delete(id);
         engine.handlePlayerDisconnect(id);
+        openWorldEngine.handlePlayerDisconnect(id);
       }
     });
   });
@@ -196,6 +299,7 @@ async function startServer() {
     const dt = Math.min(0.1, Math.max(0.01, (now - lastTick) / 1000));
     lastTick = now;
     engine.step(dt, now);
+    openWorldEngine.step(dt, now);
   }, 1000 / TICK_HZ);
 
   // Vite middleware in dev; static dist/ in production

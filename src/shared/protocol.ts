@@ -1,5 +1,6 @@
 import type { ActionState, GamblePhase, StructureState, StunReason } from '../game/combatEngine.ts';
 import type { PlayableId } from '../game/rosterData.ts';
+import type { InteractableKind, OpenWorldCharacterProfile } from './openWorldTypes.ts';
 
 export type LobbyMode = 'arena_ffa' | 'arena_duel';
 export type LobbyStatus = 'waiting' | 'loading' | 'playing' | 'results';
@@ -200,6 +201,30 @@ export type ClientToServerMessage =
     }
   | { type: 'match:action'; action: CombatActionType; yaw: number; pitch: number; summonIndex?: number }
   | { type: 'match:rematch' }
+  | { type: 'auth:verify_token'; idToken: string }
+  | {
+      type: 'world:join';
+      playerName: string;
+      baseFighterId: PlayableId;
+      idToken?: string;
+      savedProfile?: Partial<OpenWorldCharacterProfile>;
+      preferredInstanceId?: string;
+    }
+  | { type: 'world:leave' }
+  | {
+      type: 'world:input';
+      seq: number;
+      forward: number;
+      right: number;
+      yaw: number;
+      pitch: number;
+      jump: boolean;
+      dash: boolean;
+      reportedX?: number;
+      reportedY?: number;
+      reportedZ?: number;
+    }
+  | { type: 'world:interact'; interactableId: string }
   | { type: 'ping'; ts: number };
 
 export interface MatchVfxPayload {
@@ -266,8 +291,79 @@ export interface MatchResultsMsg {
   standings: PlayerStanding[];
 }
 
+export interface NetOpenWorldPlayer {
+  id: string;
+  characterId: string;
+  name: string;
+  baseFighterId: PlayableId;
+  authenticated: boolean;
+  connected: boolean;
+  potentialTier: string;
+  techniqueMastery: number;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  yaw: number;
+  pitch: number;
+  isMoving: boolean;
+  isDashing: boolean;
+}
+
+export interface NetWorldInstanceInfo {
+  instanceId: string;
+  regionId: string;
+  regionName: string;
+  playerCount: number;
+  capacity: number;
+  totalWorldPlayers: number;
+}
+
+export interface WorldSnapshotMsg {
+  type: 'world:snapshot';
+  serverTime: number;
+  instance: NetWorldInstanceInfo;
+  players: NetOpenWorldPlayer[];
+  localProfile: OpenWorldCharacterProfile;
+  interactableCooldowns: Record<string, number>;
+}
+
+export interface WorldInteractionResultMsg {
+  type: 'world:interaction_result';
+  interactableId: string;
+  interactableName: string;
+  kind: InteractableKind;
+  success: boolean;
+  message: string;
+  rewardSummary?: string;
+  cooldownSec: number;
+  profile: OpenWorldCharacterProfile;
+}
+
+export interface WorldVfxMsg {
+  type: 'world:vfx';
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  actorId: string;
+  label?: string;
+}
+
+export interface WorldDiscoveryMsg {
+  type: 'world:discovery';
+  districtId: string;
+  districtName: string;
+  jpLabel: string;
+  totalDiscovered: number;
+  totalDistricts: number;
+}
+
 export type ServerToClientMessage =
   | { type: 'auth:welcome'; playerId: string; reconnected: boolean; lobby: LobbySummary | null }
+  | { type: 'auth:verified'; authenticated: boolean; uid: string | null; email: string | null; reason?: string }
   | { type: 'lobby:list_update'; lobbies: LobbySummary[] }
   | { type: 'lobby:state'; lobby: LobbySummary }
   | { type: 'lobby:left'; reason?: string }
@@ -276,6 +372,13 @@ export type ServerToClientMessage =
   | MatchSnapshotMsg
   | { type: 'match:vfx'; event: MatchVfxPayload }
   | MatchResultsMsg
+  | { type: 'world:joined'; instance: NetWorldInstanceInfo; profile: OpenWorldCharacterProfile; authenticated: boolean }
+  | { type: 'world:left'; reason?: string }
+  | { type: 'world:error'; code: string; message: string }
+  | WorldSnapshotMsg
+  | WorldInteractionResultMsg
+  | WorldVfxMsg
+  | WorldDiscoveryMsg
   | { type: 'pong'; ts: number; serverTime: number };
 
 export function createShibuyaStructures(): StructureState[] {

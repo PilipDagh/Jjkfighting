@@ -16,6 +16,13 @@ import {
 } from 'firebase/firestore';
 import type { GameSettings } from '../game/hudTypes';
 import type { GameMode, PlayableId } from '../game/rosterData';
+import {
+  createInitialOpenWorldProfile,
+  HistoricalEra,
+  LifetimeStage,
+  OpenWorldCharacterProfile,
+  PotentialTier,
+} from '../shared/openWorldTypes';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
 import {
   clampSettings,
@@ -23,6 +30,7 @@ import {
   isValidCharacter,
   isValidMode,
   makeSafeMatchId,
+  normalizeYawRadians,
   sanitizeCallsign,
   sanitizeDisplayName,
   sanitizeOpponentName,
@@ -302,3 +310,131 @@ export async function deleteMatchRecord(matchId: string): Promise<void> {
     handleFirestoreError(err, OperationType.DELETE, path);
   }
 }
+
+export async function loadOrCreateOpenWorldCharacter(
+  uid: string,
+  fallbackDisplayName: string,
+  fallbackBaseFighterId: PlayableId,
+): Promise<OpenWorldCharacterProfile> {
+  const path = `open_world_characters/${uid}`;
+  const ref = doc(db, 'open_world_characters', uid);
+  const safeBase: PlayableId = isValidCharacter(fallbackBaseFighterId) ? fallbackBaseFighterId : 'gojo';
+  const safeName = sanitizeCallsign(fallbackDisplayName);
+  const seed = createInitialOpenWorldProfile({
+    accountUid: uid,
+    characterId: `owc_${uid}`.slice(0, 128),
+    displayName: safeName,
+    baseFighterId: safeBase,
+  });
+
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        uid,
+        characterId: seed.characterId,
+        displayName: seed.displayName,
+        baseFighterId: seed.appearance.baseFighterId,
+        innateTechniqueName: seed.innateTechnique.name.slice(0, 60),
+        cursedEnergyCurrent: Math.round(seed.cursedEnergy.current),
+        cursedEnergyMax: Math.round(seed.cursedEnergy.max),
+        potentialTier: seed.attributes.potentialTier,
+        techniqueMastery: Math.round(seed.techniqueMastery),
+        age: Math.round(seed.age),
+        lifetimeStage: seed.lifetimeStage,
+        historicalEra: seed.historicalEra,
+        reincarnationGen: seed.reincarnationLineage.generation,
+        cursedRemnants: Math.round(seed.cursedRemnants),
+        purifiedWards: Math.round(seed.purifiedWards),
+        discoveredLocations: seed.discoveredLocations.slice(0, 20),
+        completedInteractions: seed.completedInteractions.slice(0, 64),
+        lastDistrictId: seed.lastDistrictId.slice(0, 40),
+        lastX: Number(seed.lastPosition.x.toFixed(2)),
+        lastY: Number(seed.lastPosition.y.toFixed(2)),
+        lastZ: Number(seed.lastPosition.z.toFixed(2)),
+        lastYaw: normalizeYawRadians(seed.lastPosition.yaw),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      return seed;
+    }
+
+    const raw = snap.data();
+    const baseId: PlayableId = isValidCharacter(String(raw.baseFighterId))
+      ? (raw.baseFighterId as PlayableId)
+      : safeBase;
+    const merged = createInitialOpenWorldProfile({
+      accountUid: uid,
+      characterId: String(raw.characterId ?? seed.characterId),
+      displayName: sanitizeCallsign(String(raw.displayName ?? safeName)),
+      baseFighterId: baseId,
+    });
+    merged.innateTechnique.name = String(raw.innateTechniqueName ?? merged.innateTechnique.name).slice(0, 60);
+    merged.cursedEnergy.current = Math.min(10000, Math.max(0, Number(raw.cursedEnergyCurrent ?? merged.cursedEnergy.current)));
+    merged.cursedEnergy.max = Math.min(10000, Math.max(100, Number(raw.cursedEnergyMax ?? merged.cursedEnergy.max)));
+    merged.attributes.potentialTier = (raw.potentialTier as PotentialTier) || merged.attributes.potentialTier;
+    merged.techniqueMastery = Math.min(100, Math.max(0, Number(raw.techniqueMastery ?? merged.techniqueMastery)));
+    merged.age = Math.min(1200, Math.max(10, Number(raw.age ?? merged.age)));
+    merged.lifetimeStage = (raw.lifetimeStage as LifetimeStage) || merged.lifetimeStage;
+    merged.historicalEra = (raw.historicalEra as HistoricalEra) || merged.historicalEra;
+    merged.reincarnationLineage.generation = Math.min(99, Math.max(1, Number(raw.reincarnationGen ?? 1)));
+    merged.cursedRemnants = Math.min(1000000, Math.max(0, Number(raw.cursedRemnants ?? 0)));
+    merged.purifiedWards = Math.min(1000000, Math.max(0, Number(raw.purifiedWards ?? 0)));
+    merged.discoveredLocations = Array.isArray(raw.discoveredLocations)
+      ? raw.discoveredLocations.map(String).slice(0, 20)
+      : ['shibuya_crossing'];
+    merged.completedInteractions = Array.isArray(raw.completedInteractions)
+      ? raw.completedInteractions.map(String).slice(0, 64)
+      : [];
+    merged.lastDistrictId = String(raw.lastDistrictId ?? 'shibuya_crossing').slice(0, 40);
+    merged.lastPosition = {
+      x: Math.min(72, Math.max(-72, Number(raw.lastX ?? 0))),
+      y: Math.min(30, Math.max(0, Number(raw.lastY ?? 0))),
+      z: Math.min(72, Math.max(-72, Number(raw.lastZ ?? 8))),
+      yaw: normalizeYawRadians(Number(raw.lastYaw ?? 0)),
+    };
+    return merged;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, path);
+  }
+}
+
+export async function saveOpenWorldCharacter(
+  uid: string,
+  profile: OpenWorldCharacterProfile,
+): Promise<void> {
+  const path = `open_world_characters/${uid}`;
+  const ref = doc(db, 'open_world_characters', uid);
+  const safeBase: PlayableId = isValidCharacter(profile.appearance.baseFighterId)
+    ? profile.appearance.baseFighterId
+    : 'gojo';
+
+  try {
+    await updateDoc(ref, {
+      displayName: sanitizeCallsign(profile.displayName),
+      baseFighterId: safeBase,
+      innateTechniqueName: (profile.innateTechnique.name || 'Limitless').slice(0, 60),
+      cursedEnergyCurrent: Math.round(Math.min(10000, Math.max(0, profile.cursedEnergy.current))),
+      cursedEnergyMax: Math.round(Math.min(10000, Math.max(100, profile.cursedEnergy.max))),
+      potentialTier: profile.attributes.potentialTier,
+      techniqueMastery: Math.round(Math.min(100, Math.max(0, profile.techniqueMastery))),
+      age: Math.round(Math.min(1200, Math.max(10, profile.age))),
+      lifetimeStage: profile.lifetimeStage,
+      historicalEra: profile.historicalEra,
+      reincarnationGen: Math.round(Math.min(99, Math.max(1, profile.reincarnationLineage.generation))),
+      cursedRemnants: Math.round(Math.min(1000000, Math.max(0, profile.cursedRemnants))),
+      purifiedWards: Math.round(Math.min(1000000, Math.max(0, profile.purifiedWards))),
+      discoveredLocations: profile.discoveredLocations.slice(0, 20),
+      completedInteractions: profile.completedInteractions.slice(0, 64),
+      lastDistrictId: (profile.lastDistrictId || 'shibuya_crossing').slice(0, 40),
+      lastX: Number(Math.min(75, Math.max(-75, profile.lastPosition.x)).toFixed(2)),
+      lastY: Number(Math.min(35, Math.max(-2, profile.lastPosition.y)).toFixed(2)),
+      lastZ: Number(Math.min(75, Math.max(-75, profile.lastPosition.z)).toFixed(2)),
+      lastYaw: normalizeYawRadians(profile.lastPosition.yaw),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+

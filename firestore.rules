@@ -118,6 +118,48 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidOpenWorldCharacter(data) {
+      return data.keys().hasAll([
+          'uid', 'characterId', 'displayName', 'baseFighterId', 'innateTechniqueName',
+          'cursedEnergyCurrent', 'cursedEnergyMax', 'potentialTier', 'techniqueMastery',
+          'age', 'lifetimeStage', 'historicalEra', 'reincarnationGen',
+          'cursedRemnants', 'purifiedWards', 'discoveredLocations', 'completedInteractions',
+          'lastDistrictId', 'lastX', 'lastY', 'lastZ', 'lastYaw', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'characterId', 'displayName', 'baseFighterId', 'innateTechniqueName',
+          'cursedEnergyCurrent', 'cursedEnergyMax', 'potentialTier', 'techniqueMastery',
+          'age', 'lifetimeStage', 'historicalEra', 'reincarnationGen',
+          'cursedRemnants', 'purifiedWards', 'discoveredLocations', 'completedInteractions',
+          'lastDistrictId', 'lastX', 'lastY', 'lastZ', 'lastYaw', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidId(data.characterId)
+        && isValidCallsign(data.displayName)
+        && isValidCharacterId(data.baseFighterId)
+        && data.innateTechniqueName is string && data.innateTechniqueName.size() >= 1 && data.innateTechniqueName.size() <= 60
+        && data.cursedEnergyCurrent is int && data.cursedEnergyCurrent >= 0 && data.cursedEnergyCurrent <= 10000
+        && data.cursedEnergyMax is int && data.cursedEnergyMax >= 100 && data.cursedEnergyMax <= 10000
+        && data.potentialTier in ['Grade 4', 'Grade 3', 'Grade 2', 'Grade 1', 'Special Grade']
+        && data.techniqueMastery is int && data.techniqueMastery >= 0 && data.techniqueMastery <= 100
+        && data.age is int && data.age >= 10 && data.age <= 1200
+        && data.lifetimeStage in ['Youth', 'Prime', 'Veteran', 'Elder', 'Reincarnated Vessel']
+        && data.historicalEra in ['Modern Era (2018)', 'Golden Heian Era', 'Edo Period', 'Meiji Era']
+        && data.reincarnationGen is int && data.reincarnationGen >= 1 && data.reincarnationGen <= 99
+        && data.cursedRemnants is int && data.cursedRemnants >= 0 && data.cursedRemnants <= 1000000
+        && data.purifiedWards is int && data.purifiedWards >= 0 && data.purifiedWards <= 1000000
+        && data.discoveredLocations is list && data.discoveredLocations.size() <= 20
+        && data.completedInteractions is list && data.completedInteractions.size() <= 64
+        && data.lastDistrictId is string && data.lastDistrictId.size() >= 1 && data.lastDistrictId.size() <= 40
+        && (data.lastX is float || data.lastX is int) && data.lastX >= -80 && data.lastX <= 80
+        && (data.lastY is float || data.lastY is int) && data.lastY >= -5 && data.lastY <= 40
+        && (data.lastZ is float || data.lastZ is int) && data.lastZ >= -80 && data.lastZ <= 80
+        && (data.lastYaw is float || data.lastYaw is int) && data.lastYaw >= -10 && data.lastYaw <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // 1. Private User Account PII (Strictly owner-only, no list)
     match /users_private/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
@@ -189,6 +231,35 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isValidId(matchId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+
+    // 4. Persistent Open World Character Identity & Exploration State
+    match /open_world_characters/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidOpenWorldCharacter(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidOpenWorldCharacter(incoming())
+        && incoming().uid == existing().uid
+        && incoming().characterId == existing().characterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'baseFighterId', 'innateTechniqueName',
+          'cursedEnergyCurrent', 'cursedEnergyMax', 'potentialTier', 'techniqueMastery',
+          'age', 'lifetimeStage', 'historicalEra', 'reincarnationGen',
+          'cursedRemnants', 'purifiedWards', 'discoveredLocations', 'completedInteractions',
+          'lastDistrictId', 'lastX', 'lastY', 'lastZ', 'lastYaw', 'updatedAt'
+        ]);
+      allow delete: if false;
     }
   }
 }

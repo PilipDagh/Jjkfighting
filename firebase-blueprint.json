@@ -219,6 +219,143 @@
         "structuresCollapsed",
         "createdAt"
       ]
+    },
+    "OpenWorldCharacter": {
+      "title": "OpenWorldCharacter",
+      "description": "Persistent open-world sorcerer identity, progression, reincarnation lineage, and Shibuya exploration state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Immutable character identity ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_ '\\-]+$",
+          "description": "Sorcerer display name."
+        },
+        "baseFighterId": {
+          "type": "string",
+          "enum": [
+            "gojo", "yuji", "sukuna", "toji", "hakari",
+            "megumi", "nobara", "maki", "inumaki", "panda",
+            "yuta", "todo", "nanami", "geto", "mahito",
+            "jogo", "naoya", "choso", "higuruma", "kashimo",
+            "ryu", "yuki", "kenjaku", "hanami", "uro",
+            "dagon", "meimei", "kusakabe", "uraume"
+          ],
+          "description": "Compatible appearance/technique preset ID."
+        },
+        "innateTechniqueName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Primary innate cursed technique name."
+        },
+        "cursedEnergyCurrent": {
+          "type": "integer",
+          "description": "Current cursed energy reserve."
+        },
+        "cursedEnergyMax": {
+          "type": "integer",
+          "description": "Maximum cursed energy reserve."
+        },
+        "potentialTier": {
+          "type": "string",
+          "enum": ["Grade 4", "Grade 3", "Grade 2", "Grade 1", "Special Grade"],
+          "description": "Current sorcerer grade potential."
+        },
+        "techniqueMastery": {
+          "type": "integer",
+          "description": "Technique mastery score (0-100)."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Character age in years."
+        },
+        "lifetimeStage": {
+          "type": "string",
+          "enum": ["Youth", "Prime", "Veteran", "Elder", "Reincarnated Vessel"],
+          "description": "Current lifecycle stage."
+        },
+        "historicalEra": {
+          "type": "string",
+          "enum": ["Modern Era (2018)", "Golden Heian Era", "Edo Period", "Meiji Era"],
+          "description": "Origin era of the character or lineage."
+        },
+        "reincarnationGen": {
+          "type": "integer",
+          "description": "Lineage generation counter."
+        },
+        "cursedRemnants": {
+          "type": "integer",
+          "description": "Collected cursed remnants."
+        },
+        "purifiedWards": {
+          "type": "integer",
+          "description": "Shrine/barrier purification count."
+        },
+        "discoveredLocations": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of discovered open-world district IDs."
+        },
+        "completedInteractions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of completed open-world interactable IDs."
+        },
+        "lastDistrictId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Last occupied district ID."
+        },
+        "lastX": { "type": "number" },
+        "lastY": { "type": "number" },
+        "lastZ": { "type": "number" },
+        "lastYaw": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "characterId",
+        "displayName",
+        "baseFighterId",
+        "innateTechniqueName",
+        "cursedEnergyCurrent",
+        "cursedEnergyMax",
+        "potentialTier",
+        "techniqueMastery",
+        "age",
+        "lifetimeStage",
+        "historicalEra",
+        "reincarnationGen",
+        "cursedRemnants",
+        "purifiedWards",
+        "discoveredLocations",
+        "completedInteractions",
+        "lastDistrictId",
+        "lastX",
+        "lastY",
+        "lastZ",
+        "lastYaw",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -233,6 +370,10 @@
     "/matches/{matchId}": {
       "schema": { "$ref": "#/entities/MatchRecord" },
       "description": "Owner-scoped match history log entries."
+    },
+    "/open_world_characters/{userId}": {
+      "schema": { "$ref": "#/entities/OpenWorldCharacter" },
+      "description": "Owner-only persistent Open World character identity and exploration state."
     }
   }
 }

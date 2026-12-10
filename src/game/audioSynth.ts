@@ -288,7 +288,66 @@ export class SoundEngine {
     src.start();
   }
 
+  private ambientOsc: OscillatorNode | null = null;
+  private ambientGain: GainNode | null = null;
+
+  public startOpenWorldAmbience(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.ambientOsc) return;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 55;
+    filter.type = 'lowpass';
+    filter.frequency.value = 180;
+    gain.gain.value = 0.032;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    this.ambientOsc = osc;
+    this.ambientGain = gain;
+  }
+
+  public stopOpenWorldAmbience(): void {
+    if (this.ambientOsc) {
+      try {
+        this.ambientOsc.stop();
+        this.ambientOsc.disconnect();
+      } catch {
+        // ignore
+      }
+      this.ambientOsc = null;
+    }
+    if (this.ambientGain) {
+      this.ambientGain.disconnect();
+      this.ambientGain = null;
+    }
+  }
+
+  public playWorldInteract(kind: string): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = kind === 'shrine_altar' || kind === 'ward_beacon' ? [440, 554.37, 659.25] : [330, 493.88];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + i * 0.06;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    });
+  }
+
   public dispose(): void {
+    this.stopOpenWorldAmbience();
     if (this.ctx) {
       this.ctx.close().catch(() => {});
       this.ctx = null;

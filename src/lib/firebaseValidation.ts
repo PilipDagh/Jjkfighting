@@ -99,3 +99,12 @@ export function makeSafeMatchId(uid: string): string {
   const id = `m_${cleanUid}_${Date.now().toString(36)}_${rand}`;
   return id.slice(0, ID_MAX_LEN);
 }
+
+export function normalizeYawRadians(yaw: number): number {
+  if (!Number.isFinite(yaw)) return 0;
+  let r = yaw % (Math.PI * 2);
+  if (r > Math.PI) r -= Math.PI * 2;
+  if (r < -Math.PI) r += Math.PI * 2;
+  return Number(r.toFixed(4));
+}
+

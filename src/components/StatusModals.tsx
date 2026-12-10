@@ -4,6 +4,7 @@ import { PLAYABLE_FIGHTERS } from '../game/rosterData';
 
 interface PauseModalProps {
   isMultiplayer: boolean;
+  isOpenWorld?: boolean;
   onResume: () => void;
   onOpenSettings: () => void;
   onRestart: () => void;
@@ -12,6 +13,7 @@ interface PauseModalProps {
 
 export const PauseModal: React.FC<PauseModalProps> = ({
   isMultiplayer,
+  isOpenWorld = false,
   onResume,
   onOpenSettings,
   onRestart,
@@ -21,21 +23,36 @@ export const PauseModal: React.FC<PauseModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Match Paused"
+      aria-label={isOpenWorld ? 'Exploration Paused' : 'Match Paused'}
       className="fixed inset-0 z-30 flex items-center justify-center bg-[#070912]/85 p-4 sm:p-6 overflow-y-auto"
     >
       <div className="w-full max-w-md p-6 bg-[#101424] border border-slate-700 rounded-md space-y-5 my-auto">
         <div>
           <p className="text-xs tracking-widest uppercase text-sky-400 font-semibold">
-            {isMultiplayer ? 'Online Match Active (Live Server)' : 'Battle Suspended'}
+            {isOpenWorld
+              ? 'Shibuya Open World (Shared Instance Active)'
+              : isMultiplayer
+                ? 'Online Match Active (Live Server)'
+                : 'Battle Suspended'}
           </p>
-          <h2 className="font-display text-3xl font-bold text-white uppercase">Match Paused</h2>
+          <h2 className="font-display text-3xl font-bold text-white uppercase">
+            {isOpenWorld ? 'Exploration Paused' : 'Match Paused'}
+          </h2>
         </div>
 
         <div className="text-xs text-slate-300 space-y-1 border-y border-slate-800 py-3">
-          <p>Mouse Look (Click Arena to Lock) · WASD Move · Space Jump</p>
-          <p>Left-Click / J Light · Right-Click / K Heavy · Shift / Q Dash · E / L Guard</p>
-          <p>1–4 Cursed Techniques · F Awaken · X Finisher · G Domain · T 0.2s Domain · C Simple Domain</p>
+          {isOpenWorld ? (
+            <>
+              <p>Mouse Look (Click Street to Lock) · WASD Move · Space Jump · Shift Dash</p>
+              <p>E Interact with Shrines / Terminals / Caches · Tab Character Dossier · M Mute</p>
+            </>
+          ) : (
+            <>
+              <p>Mouse Look (Click Arena to Lock) · WASD Move · Space Jump</p>
+              <p>Left-Click / J Light · Right-Click / K Heavy · Shift / Q Dash · E / L Guard</p>
+              <p>1–4 Cursed Techniques · F Awaken · X Finisher · G Domain · T 0.2s Domain · C Simple Domain</p>
+            </>
+          )}
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -44,7 +61,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             onClick={onResume}
             className="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-display text-base font-bold uppercase tracking-wider rounded"
           >
-            Resume Combat
+            {isOpenWorld ? 'Resume Exploration' : 'Resume Combat'}
           </button>
           <button
             type="button"
@@ -53,7 +70,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           >
             Settings
           </button>
-          {!isMultiplayer && (
+          {!isMultiplayer && !isOpenWorld && (
             <button
               type="button"
               onClick={onRestart}
@@ -67,7 +84,11 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             onClick={onReturnMenu}
             className="w-full py-2.5 bg-transparent hover:bg-red-950/50 text-red-200 text-sm font-semibold rounded border border-red-900/60"
           >
-            {isMultiplayer ? 'Leave Match & Return to Main Menu' : 'Return to Main Menu'}
+            {isOpenWorld
+              ? 'Leave Open World & Return to Main Menu'
+              : isMultiplayer
+                ? 'Leave Match & Return to Main Menu'
+                : 'Return to Main Menu'}
           </button>
         </div>
       </div>

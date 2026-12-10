@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
+  Compass,
   Crosshair,
   Globe,
   Play,
@@ -27,6 +28,7 @@ interface MainMenuProps {
   signedInEmail?: string | null;
   onChangePlayerName: (name: string) => void;
   onPlay: () => void;
+  onOpenWorld: () => void;
   onQuickMultiplayer: () => void;
   onOpenCodex: () => void;
   onOpenProfile: () => void;
@@ -38,6 +40,7 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({
   signedInEmail,
   onChangePlayerName,
   onPlay,
+  onOpenWorld,
   onQuickMultiplayer,
   onOpenCodex,
   onOpenProfile,
@@ -108,11 +111,21 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({
 
           <button
             type="button"
+            data-testid="menu-open-world-btn"
+            onClick={onOpenWorld}
+            className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-display text-lg font-bold tracking-wider uppercase rounded border border-emerald-400/50 transition-colors"
+          >
+            <Compass className="w-5 h-5" />
+            <span>Open World</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onQuickMultiplayer}
             className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-display text-lg font-bold tracking-wider uppercase rounded border border-sky-400/40 transition-colors"
           >
             <Globe className="w-5 h-5" />
-            <span>Online Multiplayer</span>
+            <span>Online Arena</span>
           </button>
         </div>
 
@@ -171,14 +184,23 @@ const MODE_CARDS: Array<{
   desc: string;
   badge: string;
   accent: string;
-  icon: 'globe' | 'swords' | 'skull' | 'crosshair';
+  icon: 'compass' | 'globe' | 'swords' | 'skull' | 'crosshair';
 }> = [
   {
+    id: 'open_world',
+    title: 'Shibuya Open World',
+    subtitle: 'Shared Multi-District RPG · Live Multiplayer',
+    desc: 'Freely roam 5 Shibuya & Tokyo districts—including enterable interiors, shrine torii terrace, and 11 interactive sites—alongside real players.',
+    badge: 'OPEN WORLD RPG',
+    accent: 'border-emerald-400/80 hover:border-emerald-300',
+    icon: 'compass',
+  },
+  {
     id: 'multiplayer',
-    title: 'Online Multiplayer',
+    title: 'Online Multiplayer Arena',
     subtitle: '2–4 Players · Real-Time Server',
     desc: 'Create or join public & private Shibuya lobbies with live WebSocket combat, Domain Clashes, and authoritative scoring.',
-    badge: 'LIVE ONLINE',
+    badge: 'LIVE ARENA',
     accent: 'border-sky-500/70 hover:border-sky-400',
     icon: 'globe',
   },
@@ -206,7 +228,7 @@ const MODE_CARDS: Array<{
     subtitle: 'Sandbox & Frame Data',
     desc: 'Test FPS movement, Black Flash timing, Infinity bypasses, and Domain Expansions with configurable dummy behavior.',
     badge: 'PRACTICE',
-    accent: 'border-emerald-500/70 hover:border-emerald-400',
+    accent: 'border-slate-500/70 hover:border-slate-400',
     icon: 'crosshair',
   },
 ];
@@ -261,10 +283,11 @@ export const GameModeScreen: React.FC<GameModeScreenProps> = ({
                     <span className="text-[11px] font-bold tracking-widest uppercase text-sky-300">
                       {card.badge}
                     </span>
+                    {card.icon === 'compass' && <Compass className="w-5 h-5 text-emerald-400" />}
                     {card.icon === 'globe' && <Globe className="w-5 h-5 text-sky-400" />}
                     {card.icon === 'swords' && <Swords className="w-5 h-5 text-red-400" />}
                     {card.icon === 'skull' && <Skull className="w-5 h-5 text-amber-400" />}
-                    {card.icon === 'crosshair' && <Crosshair className="w-5 h-5 text-emerald-400" />}
+                    {card.icon === 'crosshair' && <Crosshair className="w-5 h-5 text-slate-300" />}
                   </div>
                   <h3 className="font-display text-2xl font-bold text-white uppercase">
                     {card.title}
@@ -338,7 +361,11 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-sky-400 uppercase">
-              {mode === 'multiplayer' ? 'Online Multiplayer · Choose Fighter' : `${mode.replace('_', ' ')} · 29 Playable Sorcerers`}
+              {mode === 'open_world'
+                ? 'Open World · Choose Vessel Preset'
+                : mode === 'multiplayer'
+                  ? 'Online Multiplayer · Choose Fighter'
+                  : `${mode.replace('_', ' ')} · 29 Playable Sorcerers`}
             </p>
             <h2 className="font-display text-3xl font-bold text-white uppercase">
               Select Your Sorcerer
@@ -443,6 +470,22 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 );
               })}
             </div>
+
+            {mode === 'open_world' && (
+              <div className="p-3 rounded bg-[#121729] border border-emerald-500/40 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Compass className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                      Persistent Open-World Vessel
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      Signed-in accounts save districts, attributes & relics to Firestore. Guests explore ephemerally.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {mode === 'versus' && (
               <div
@@ -588,7 +631,12 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 onClick={onProceed}
                 className="flex items-center gap-2 px-7 py-3 bg-red-600 hover:bg-red-500 text-white font-display text-lg font-bold uppercase tracking-wider rounded border border-red-400/50 transition-colors"
               >
-                {mode === 'multiplayer' ? (
+                {mode === 'open_world' ? (
+                  <>
+                    <Compass className="w-5 h-5" />
+                    <span>Enter Shibuya Open World</span>
+                  </>
+                ) : mode === 'multiplayer' ? (
                   <>
                     <Users className="w-5 h-5" />
                     <span>Proceed to Lobby Browser</span>

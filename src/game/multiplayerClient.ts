@@ -5,8 +5,14 @@ import {
   MatchResultsMsg,
   MatchSnapshotMsg,
   MatchVfxPayload,
+  NetWorldInstanceInfo,
   ServerToClientMessage,
+  WorldDiscoveryMsg,
+  WorldInteractionResultMsg,
+  WorldSnapshotMsg,
+  WorldVfxMsg,
 } from '../shared/protocol';
+import { OpenWorldCharacterProfile } from '../shared/openWorldTypes';
 import { PlayableId } from './rosterData';
 
 export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected';
@@ -14,6 +20,7 @@ export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected';
 export interface MultiplayerCallbacks {
   onStatusChange?: (status: ConnectionStatus) => void;
   onWelcome?: (playerId: string, reconnected: boolean, lobby: LobbySummary | null) => void;
+  onAuthVerified?: (authenticated: boolean, uid: string | null, email: string | null, reason?: string) => void;
   onLobbyList?: (lobbies: LobbySummary[]) => void;
   onLobbyState?: (lobby: LobbySummary) => void;
   onLobbyLeft?: (reason?: string) => void;
@@ -22,6 +29,13 @@ export interface MultiplayerCallbacks {
   onMatchSnapshot?: (snapshot: MatchSnapshotMsg) => void;
   onMatchVfx?: (event: MatchVfxPayload) => void;
   onMatchResults?: (results: MatchResultsMsg) => void;
+  onWorldJoined?: (instance: NetWorldInstanceInfo, profile: OpenWorldCharacterProfile, authenticated: boolean) => void;
+  onWorldLeft?: (reason?: string) => void;
+  onWorldError?: (code: string, message: string) => void;
+  onWorldSnapshot?: (snapshot: WorldSnapshotMsg) => void;
+  onWorldInteractionResult?: (result: WorldInteractionResultMsg) => void;
+  onWorldVfx?: (vfx: WorldVfxMsg) => void;
+  onWorldDiscovery?: (discovery: WorldDiscoveryMsg) => void;
   onLatency?: (rttMs: number) => void;
 }
 
@@ -182,6 +196,50 @@ export class MultiplayerClient {
     this.send({ type: 'lobby:return_waiting' });
   }
 
+  public verifyFirebaseToken(idToken: string): void {
+    this.send({ type: 'auth:verify_token', idToken });
+  }
+
+  public joinOpenWorld(params: {
+    playerName: string;
+    baseFighterId: PlayableId;
+    idToken?: string;
+    savedProfile?: Partial<OpenWorldCharacterProfile>;
+    preferredInstanceId?: string;
+  }): void {
+    this.playerName = params.playerName.trim() || 'Sorcerer';
+    this.send({
+      type: 'world:join',
+      playerName: this.playerName,
+      baseFighterId: params.baseFighterId,
+      idToken: params.idToken,
+      savedProfile: params.savedProfile,
+      preferredInstanceId: params.preferredInstanceId,
+    });
+  }
+
+  public leaveOpenWorld(): void {
+    this.send({ type: 'world:leave' });
+  }
+
+  public sendOpenWorldInput(params: {
+    seq: number;
+    forward: number;
+    right: number;
+    yaw: number;
+    pitch: number;
+    jump: boolean;
+    dash: boolean;
+    reportedX?: number;
+    reportedZ?: number;
+  }): void {
+    this.send({ type: 'world:input', ...params });
+  }
+
+  public sendOpenWorldInteract(interactableId: string): void {
+    this.send({ type: 'world:interact', interactableId });
+  }
+
   private handleServerMessage(msg: ServerToClientMessage): void {
     switch (msg.type) {
       case 'auth:welcome':
@@ -192,6 +250,9 @@ export class MultiplayerClient {
           // ignore storage errors
         }
         this.callbacks.onWelcome?.(msg.playerId, msg.reconnected, msg.lobby);
+        break;
+      case 'auth:verified':
+        this.callbacks.onAuthVerified?.(msg.authenticated, msg.uid, msg.email, msg.reason);
         break;
       case 'lobby:list_update':
         this.callbacks.onLobbyList?.(msg.lobbies);
@@ -216,6 +277,27 @@ export class MultiplayerClient {
         break;
       case 'match:results':
         this.callbacks.onMatchResults?.(msg);
+        break;
+      case 'world:joined':
+        this.callbacks.onWorldJoined?.(msg.instance, msg.profile, msg.authenticated);
+        break;
+      case 'world:left':
+        this.callbacks.onWorldLeft?.(msg.reason);
+        break;
+      case 'world:error':
+        this.callbacks.onWorldError?.(msg.code, msg.message);
+        break;
+      case 'world:snapshot':
+        this.callbacks.onWorldSnapshot?.(msg);
+        break;
+      case 'world:interaction_result':
+        this.callbacks.onWorldInteractionResult?.(msg);
+        break;
+      case 'world:vfx':
+        this.callbacks.onWorldVfx?.(msg);
+        break;
+      case 'world:discovery':
+        this.callbacks.onWorldDiscovery?.(msg);
         break;
       case 'pong':
         this.callbacks.onLatency?.(Math.max(1, Date.now() - msg.ts));

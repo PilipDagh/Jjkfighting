@@ -39,7 +39,7 @@ export type PlayableId =
   | 'kusakabe'
   | 'uraume';
 
-export type GameMode = 'multiplayer' | 'versus' | 'boss_hunt' | 'training';
+export type GameMode = 'open_world' | 'multiplayer' | 'versus' | 'boss_hunt' | 'training';
 
 export type WeaponVisualType =
   | 'none'

@@ -3,6 +3,9 @@ import { CombatActionType } from '../shared/protocol';
 import { PlayableId } from '../game/rosterData';
 
 interface MobileControlsProps {
+  openWorldMode?: boolean;
+  interactLabel?: string | null;
+  onInteract?: () => void;
   playerCharacterId: PlayableId;
   hasSimpleDomain: boolean;
   megumiSummonName: string;
@@ -21,6 +24,9 @@ interface MobileControlsProps {
 }
 
 export const MobileControls: React.FC<MobileControlsProps> = ({
+  openWorldMode = false,
+  interactLabel = null,
+  onInteract,
   playerCharacterId,
   hasSimpleDomain,
   megumiSummonName,
@@ -150,6 +156,48 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         className="absolute right-3 bottom-4 sm:bottom-24 flex flex-col items-end gap-1.5 pointer-events-auto touch-none"
         onMouseDown={stopProp}
       >
+        {openWorldMode ? (
+          <div className="flex flex-col items-end gap-2">
+            {interactLabel && onInteract && (
+              <button
+                type="button"
+                data-testid="mobile-btn-interact"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  onInteract();
+                }}
+                className="px-4 py-2.5 rounded-full bg-sky-500 text-slate-950 font-display text-xs font-extrabold uppercase tracking-wider border-2 border-white/80 max-w-[200px] truncate"
+              >
+                {interactLabel}
+              </button>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="mobile-btn-dash"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  onAction('dash');
+                }}
+                className="w-12 h-12 rounded-full bg-[#101627]/90 text-emerald-300 font-display text-xs font-bold uppercase border border-emerald-500/80"
+              >
+                Dash
+              </button>
+              <button
+                type="button"
+                data-testid="mobile-btn-jump"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  onAction('jump');
+                }}
+                className="w-14 h-14 rounded-full bg-[#101627]/90 text-white font-display text-xs font-extrabold uppercase border-2 border-slate-400/80"
+              >
+                Jump
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* Conditional Special Row: Awaken / Finisher / Domain / 0.2s / SD / Megumi */}
         <div className="flex flex-wrap justify-end gap-1.5 max-w-[230px]">
           {awakeningReady && (
@@ -350,6 +398,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             M1
           </button>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

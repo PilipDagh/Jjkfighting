@@ -17,7 +17,14 @@ import {
 } from './combatEngine';
 import { PlayableFighterConfig, PlayableId } from './rosterData';
 import type { FinisherStyle } from './ultimateMovesets';
-import type { DomainCreatureState } from '../shared/protocol';
+import type { DomainCreatureState, NetOpenWorldPlayer } from '../shared/protocol';
+import type { OpenWorldInteractableDef } from '../shared/openWorldTypes';
+import {
+  OpenWorldRegionController,
+  type ProjectedInteractableMarker,
+  type ProjectedOpenWorldPlayerMarker,
+  type WeatherPreset,
+} from './openWorldRegion';
 import { createProceduralTextures, ProceduralTextureSet } from './textures';
 
 const _camTarget = new THREE.Vector3();
@@ -170,6 +177,11 @@ export class ArenaSceneController {
   // Sukuna's Bone/Skull Throne Victory Stage
   private throneGroup!: THREE.Group;
 
+  // Arena vs Open World Region Switch
+  private arenaEnvGroup = new THREE.Group();
+  private openWorldRegion!: OpenWorldRegionController;
+  private isOpenWorldActive = false;
+
   private skyMat: THREE.MeshBasicMaterial;
   private keyLight: THREE.DirectionalLight;
   private hemiLight: THREE.HemisphereLight;
@@ -296,8 +308,12 @@ export class ArenaSceneController {
     const skyDome = new THREE.Mesh(new THREE.SphereGeometry(160, 20, 14), this.skyMat);
     this.scene.add(skyDome);
 
+    this.scene.add(this.arenaEnvGroup);
     this.buildShibuyaEnvironment();
     this.buildDestructibleStructures(structures);
+
+    this.openWorldRegion = new OpenWorldRegionController(this.textures);
+    this.scene.add(this.openWorldRegion.root);
 
     // Build Canon Domain Expansion System
     this.domainContainer = new THREE.Group();
@@ -780,6 +796,86 @@ export class ArenaSceneController {
     this.baseFov = Math.max(60, Math.min(110, fov));
   }
 
+  public setOpenWorldActive(active: boolean): void {
+    if (this.isOpenWorldActive === active) return;
+    this.isOpenWorldActive = active;
+    this.arenaEnvGroup.visible = !active;
+    this.openWorldRegion.root.visible = active;
+    if (active) {
+      this.domainContainer.visible = false;
+      this.mahitoTelegraphRing.visible = false;
+      this.throneGroup.visible = false;
+      this.setOpenWorldWeather(this.openWorldRegion.getWeatherPreset());
+    } else {
+      this.scene.background = new THREE.Color(0x0b0e1a);
+      this.skyMat.color.setHex(0x0b0e1a);
+      this.scene.fog = new THREE.FogExp2(0x0b0e1a, 0.0115);
+      this.hemiLight.intensity = 0.85;
+      this.keyLight.intensity = 1.85;
+    }
+  }
+
+  public setOpenWorldWeather(preset: WeatherPreset): void {
+    this.openWorldRegion.setWeatherPreset(preset);
+    if (!this.isOpenWorldActive) return;
+    const fog = this.scene.fog as THREE.FogExp2;
+    if (preset === 'tokyo_rain') {
+      this.scene.background = new THREE.Color(0x080c17);
+      this.skyMat.color.setHex(0x080c17);
+      fog.color.setHex(0x080c17);
+      fog.density = 0.011;
+      this.hemiLight.intensity = 0.72;
+      this.keyLight.intensity = 1.45;
+    } else if (preset === 'cursed_mist') {
+      this.scene.background = new THREE.Color(0x110b1d);
+      this.skyMat.color.setHex(0x110b1d);
+      fog.color.setHex(0x160f28);
+      fog.density = 0.0165;
+      this.hemiLight.intensity = 0.78;
+      this.keyLight.intensity = 1.35;
+    } else {
+      this.scene.background = new THREE.Color(0x0a0e1d);
+      this.skyMat.color.setHex(0x0a0e1d);
+      fog.color.setHex(0x0a0e1d);
+      fog.density = 0.008;
+      this.hemiLight.intensity = 0.92;
+      this.keyLight.intensity = 1.85;
+    }
+  }
+
+  public updateOpenWorldRegion(params: {
+    elapsed: number;
+    dt: number;
+    playerX: number;
+    playerZ: number;
+    cooldowns: Record<string, number>;
+  }): OpenWorldInteractableDef | null {
+    return this.openWorldRegion.update(params);
+  }
+
+  public projectOpenWorldMarkers(params: {
+    players: NetOpenWorldPlayer[];
+    localPlayerId: string | null;
+    localX: number;
+    localZ: number;
+    cooldowns: Record<string, number>;
+  }): {
+    playerMarkers: ProjectedOpenWorldPlayerMarker[];
+    interactableMarkers: ProjectedInteractableMarker[];
+  } {
+    this.camera.updateMatrixWorld();
+    return this.openWorldRegion.projectWorldMarkers({
+      camera: this.camera,
+      ...params,
+    });
+  }
+
+  public spawnWorldInteractBurst(x: number, y: number, z: number, colorHex: string): void {
+    const clr = parseInt(colorHex.replace('#', ''), 16) || 0x38bdf8;
+    this.spawnBurst(x, y + 1.1, z, clr, 18, 9, false);
+    this.spawnVfxOrb(x, y + 1.1, z, 0, 1.4, 0, clr, 0.55, 6, 0.85);
+  }
+
   public setLocalViewModelCharacter(config: PlayableFighterConfig): void {
     if (this.viewModelCharId === config.id) return;
     this.viewModelCharId = config.id;
@@ -849,7 +945,7 @@ export class ArenaSceneController {
     outerGround.rotation.x = -Math.PI / 2;
     outerGround.position.y = -0.02;
     outerGround.receiveShadow = true;
-    this.scene.add(outerGround);
+    this.arenaEnvGroup.add(outerGround);
 
     const arenaFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(58, 58),
@@ -864,7 +960,7 @@ export class ArenaSceneController {
     );
     arenaFloor.rotation.x = -Math.PI / 2;
     arenaFloor.receiveShadow = true;
-    this.scene.add(arenaFloor);
+    this.arenaEnvGroup.add(arenaFloor);
 
     const skylineGeo = new THREE.BoxGeometry(1, 1, 1);
     const skylineMat = new THREE.MeshStandardMaterial({
@@ -890,7 +986,7 @@ export class ArenaSceneController {
       skylineInst.setColorAt(i, _dummyColor);
     }
     skylineInst.computeBoundingSphere();
-    this.scene.add(skylineInst);
+    this.arenaEnvGroup.add(skylineInst);
 
     const archGroup = new THREE.Group();
     const archMat = new THREE.MeshStandardMaterial({
@@ -913,7 +1009,7 @@ export class ArenaSceneController {
     midBeam.position.set(0, 8.6, 0);
     archGroup.add(pLeft, pRight, topBeam, midBeam);
     archGroup.position.set(0, 0, -25);
-    this.scene.add(archGroup);
+    this.arenaEnvGroup.add(archGroup);
 
     const lampCoords: [number, number][] = [
       [-16, -16],
@@ -938,13 +1034,13 @@ export class ArenaSceneController {
       bulb.position.set(lx < 0 ? 1.1 : -1.1, 5.88, 0);
       lamp.add(pole, arm, bulb);
       lamp.position.set(lx, 0, lz);
-      this.scene.add(lamp);
+      this.arenaEnvGroup.add(lamp);
     }
   }
 
   public buildDestructibleStructures(structures: StructureState[]): void {
     for (const vis of this.buildings.values()) {
-      this.scene.remove(vis.group);
+      this.arenaEnvGroup.remove(vis.group);
     }
     this.buildings.clear();
 
@@ -993,7 +1089,7 @@ export class ArenaSceneController {
       cracks.position.y = s.height * 0.5;
 
       group.add(mainBox, rooftop, cracks);
-      this.scene.add(group);
+      this.arenaEnvGroup.add(group);
       this.buildings.set(s.id, { group, mainBox, rooftop, cracks, baseHeight: s.height });
     }
   }
@@ -1357,9 +1453,20 @@ export class ArenaSceneController {
     elapsed: number;
     dt: number;
     throneWinnerId?: string;
+    showViewModel?: boolean;
   }): void {
     if (this.disposed) return;
-    const { mode, entries, localYaw, localPitch, interpolateRemote, elapsed, dt, throneWinnerId } = params;
+    const {
+      mode,
+      entries,
+      localYaw,
+      localPitch,
+      interpolateRemote,
+      elapsed,
+      dt,
+      throneWinnerId,
+      showViewModel = true,
+    } = params;
 
     this.syncFighterEntries(entries);
 
@@ -1643,8 +1750,10 @@ export class ArenaSceneController {
       this.camera.fov = this.baseFov + this.fovKick + stunFovOffset;
       this.camera.updateProjectionMatrix();
 
-      this.viewModel.root.visible = mode === 'playing' || mode === 'paused';
-      updateFirstPersonViewModel(this.viewModel, st, isMoving, elapsed, dt);
+      this.viewModel.root.visible = showViewModel && (mode === 'playing' || mode === 'paused');
+      if (this.viewModel.root.visible) {
+        updateFirstPersonViewModel(this.viewModel, st, isMoving, elapsed, dt);
+      }
     }
 
     this.renderer.render(this.scene, this.camera);
