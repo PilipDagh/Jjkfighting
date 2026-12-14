@@ -1,4 +1,9 @@
-import { PLAYABLE_FIGHTERS, type PlayableId } from '../game/rosterData.ts';
+import {
+  PLAYABLE_FIGHTERS,
+  type AccessoryVisualType,
+  type PlayableId,
+  type WeaponVisualType,
+} from '../game/rosterData.ts';
 
 export const OPEN_WORLD_HALF_SIZE = 72;
 export const OPEN_WORLD_TARGET_CAPACITY = 100;
@@ -9,8 +14,93 @@ export const OPEN_WORLD_GRAVITY = 28.0;
 export const OPEN_WORLD_PLAYER_RADIUS = 0.65;
 
 export type PotentialTier = 'Grade 4' | 'Grade 3' | 'Grade 2' | 'Grade 1' | 'Special Grade';
-export type LifetimeStage = 'Youth' | 'Prime' | 'Veteran' | 'Elder' | 'Reincarnated Vessel';
+export type LifetimeStage =
+  | 'Childhood'
+  | 'Adolescence'
+  | 'Young Adulthood'
+  | 'Adulthood'
+  | 'Later Life';
 export type HistoricalEra = 'Modern Era (2018)' | 'Golden Heian Era' | 'Edo Period' | 'Meiji Era';
+export type TechniqueRarity =
+  | 'Common'
+  | 'Uncommon'
+  | 'Rare'
+  | 'Exceptionally Rare'
+  | 'Unique Limitation';
+
+export type TrainingActivityId =
+  | 'physical_conditioning'
+  | 'ce_control_drill'
+  | 'technique_practice'
+  | 'combat_simulation'
+  | 'perception_training'
+  | 'mental_meditation'
+  | 'exploration_study';
+
+export const HISTORICAL_ERAS: readonly HistoricalEra[] = [
+  'Modern Era (2018)',
+  'Golden Heian Era',
+  'Edo Period',
+  'Meiji Era',
+] as const;
+
+export const LIFETIME_STAGES: readonly LifetimeStage[] = [
+  'Childhood',
+  'Adolescence',
+  'Young Adulthood',
+  'Adulthood',
+  'Later Life',
+] as const;
+
+export const POTENTIAL_TIERS: readonly PotentialTier[] = [
+  'Grade 4',
+  'Grade 3',
+  'Grade 2',
+  'Grade 1',
+  'Special Grade',
+] as const;
+
+export const TECHNIQUE_RARITIES: readonly TechniqueRarity[] = [
+  'Common',
+  'Uncommon',
+  'Rare',
+  'Exceptionally Rare',
+  'Unique Limitation',
+] as const;
+
+export interface DiscoveredApplicationEntry {
+  id: string;
+  name: string;
+  description: string;
+  unlockMastery: number;
+  unlockedAtDay: number;
+}
+
+export interface SorcererBackgroundProfile {
+  id: string;
+  name: string;
+  socialStanding: string;
+  summary: string;
+  startingResourcesDesc: string;
+  affinities: string[];
+  quirks: string[];
+}
+
+export interface OpenWorldCreationAppearance {
+  baseFighterId?: PlayableId;
+  outfitColor?: string;
+  primaryColor?: string;
+  accentColor?: string;
+  hairColor?: string;
+  accessoryType?: AccessoryVisualType;
+  weaponType?: WeaponVisualType;
+}
+
+export interface OpenWorldCreationInput {
+  displayName: string;
+  historicalEra: HistoricalEra;
+  appearance?: OpenWorldCreationAppearance;
+}
 
 export interface OpenWorldIncarnationRecord {
   name: string;
@@ -24,6 +114,85 @@ export interface OpenWorldRelicEntry {
   name: string;
   grade: 'Special' | 'Grade 1' | 'Grade 2' | 'Grade 3';
   quantity: number;
+}
+
+export interface LifeStageModifiers {
+  stage: LifetimeStage;
+  ageRangeLabel: string;
+  summary: string;
+  physicalGainMult: number;
+  controlGainMult: number;
+  masteryGainMult: number;
+  mentalGainMult: number;
+  fatigueRecoveryMult: number;
+}
+
+export function getLifetimeStageForAge(age: number): LifetimeStage {
+  if (age < 13) return 'Childhood';
+  if (age < 19) return 'Adolescence';
+  if (age < 28) return 'Young Adulthood';
+  if (age < 55) return 'Adulthood';
+  return 'Later Life';
+}
+
+export function getLifeStageModifiers(stage: LifetimeStage): LifeStageModifiers {
+  switch (stage) {
+    case 'Childhood':
+      return {
+        stage,
+        ageRangeLabel: '10–12 yrs',
+        summary: 'High CE plasticity and curiosity, though physical frame is still developing.',
+        physicalGainMult: 0.78,
+        controlGainMult: 1.25,
+        masteryGainMult: 1.05,
+        mentalGainMult: 0.95,
+        fatigueRecoveryMult: 1.2,
+      };
+    case 'Adolescence':
+      return {
+        stage,
+        ageRangeLabel: '13–18 yrs',
+        summary: 'Rapid technique awakening and resilient recovery during early sorcerer years.',
+        physicalGainMult: 1.08,
+        controlGainMult: 1.1,
+        masteryGainMult: 1.15,
+        mentalGainMult: 1.0,
+        fatigueRecoveryMult: 1.15,
+      };
+    case 'Young Adulthood':
+      return {
+        stage,
+        ageRangeLabel: '19–27 yrs',
+        summary: 'Peak athletic conditioning and combat adaptation under heavy field pressure.',
+        physicalGainMult: 1.22,
+        controlGainMult: 1.05,
+        masteryGainMult: 1.15,
+        mentalGainMult: 1.08,
+        fatigueRecoveryMult: 1.05,
+      };
+    case 'Adulthood':
+      return {
+        stage,
+        ageRangeLabel: '28–54 yrs',
+        summary: 'Seasoned precision, refined technique insight, and steady composure.',
+        physicalGainMult: 0.95,
+        controlGainMult: 1.15,
+        masteryGainMult: 1.1,
+        mentalGainMult: 1.2,
+        fatigueRecoveryMult: 0.95,
+      };
+    case 'Later Life':
+      return {
+        stage,
+        ageRangeLabel: '55+ yrs',
+        summary: 'Deep spiritual fortitude and efficiency, offset by slower physical recovery.',
+        physicalGainMult: 0.75,
+        controlGainMult: 1.25,
+        masteryGainMult: 1.05,
+        mentalGainMult: 1.32,
+        fatigueRecoveryMult: 0.85,
+      };
+  }
 }
 
 export interface OpenWorldCharacterProfile {
@@ -40,11 +209,20 @@ export interface OpenWorldCharacterProfile {
     accessoryType: string;
     weaponType: string;
   };
+  background: SorcererBackgroundProfile;
   innateTechnique: {
     id: string;
     name: string;
     category: string;
+    rarity: TechniqueRarity;
+    originKind: 'canon_echo' | 'minor_original' | 'limited_vessel' | 'heavenly_restriction';
+    complexity: number;
+    ceiling: number;
     masteryRank: number;
+    usesCursedEnergy: boolean;
+    summary: string;
+    discoveredApplications: DiscoveredApplicationEntry[];
+    latentApplicationsCount: number;
   };
   cursedEnergy: {
     current: number;
@@ -56,9 +234,22 @@ export interface OpenWorldCharacterProfile {
     strength: number;
     agility: number;
     vitality: number;
+    cursedEnergyReserves: number;
     cursedControl: number;
     perception: number;
+    mentalFortitude: number;
+    techniqueAptitude: number;
     potentialTier: PotentialTier;
+    potentialImpression: string;
+  };
+  progression: {
+    fatigue: number;
+    simDaysElapsed: number;
+    dailyTrainingCount: number;
+    trainingCountsByActivity: Record<string, number>;
+    totalTrainingSessions: number;
+    practicalCombatExp: number;
+    lifeEvents: string[];
   };
   techniqueMastery: number;
   age: number;
@@ -442,16 +633,12 @@ export function createInitialOpenWorldProfile(params: {
   characterId?: string;
   displayName: string;
   baseFighterId: PlayableId;
+  historicalEra?: HistoricalEra;
 }): OpenWorldCharacterProfile {
-  const cfg = PLAYABLE_FIGHTERS[params.baseFighterId] ?? PLAYABLE_FIGHTERS.gojo;
-  const maxCe = Math.max(120, cfg.usesCe ? cfg.maxCe : 120);
-  const firstSkill = cfg.skills[0];
-  const tier: PotentialTier =
-    cfg.domainClassification === 'complete'
-      ? 'Special Grade'
-      : cfg.maxHp >= 1050
-        ? 'Grade 1'
-        : 'Grade 2';
+  const cfg = PLAYABLE_FIGHTERS[params.baseFighterId] ?? PLAYABLE_FIGHTERS.yuji;
+  const maxCe = 110;
+  const age = 16;
+  const era = params.historicalEra ?? 'Modern Era (2018)';
 
   return {
     accountUid: params.accountUid,
@@ -469,33 +656,71 @@ export function createInitialOpenWorldProfile(params: {
       accessoryType: cfg.accessoryType,
       weaponType: cfg.weaponType,
     },
+    background: {
+      id: 'civilian_awakened',
+      name: 'Ordinary Civilian Family',
+      socialStanding: 'Independent Novice',
+      summary: 'Awakened cursed awareness without formal clan heritage or political backing.',
+      startingResourcesDesc: 'Basic Jujutsu survival kit and modest ambient resilience.',
+      affinities: ['Adaptability', 'Vitality Growth'],
+      quirks: ['Self-taught foundations'],
+    },
     innateTechnique: {
-      id: firstSkill.id,
-      name: firstSkill.name,
-      category: cfg.archetype,
+      id: 'residual_reinforcement',
+      name: 'Residual CE Reinforcement',
+      category: 'Reinforcement / Strike',
+      rarity: 'Common',
+      originKind: 'minor_original',
+      complexity: 1,
+      ceiling: 74,
       masteryRank: 1,
+      usesCursedEnergy: true,
+      summary: 'Channels raw cursed energy into fists, footwork, and brief impact shockwaves.',
+      discoveredApplications: [
+        {
+          id: 'app_ce_knuckle',
+          name: 'Reinforced Guard Strike',
+          description: 'Coats forearms and knuckles in raw cursed energy for reliable close-quarters blows.',
+          unlockMastery: 0,
+          unlockedAtDay: 0,
+        },
+      ],
+      latentApplicationsCount: 3,
     },
     cursedEnergy: {
       current: maxCe,
       max: maxCe,
-      controlRating: cfg.ceEfficiency ? Math.round(cfg.ceEfficiency * 60) : 50,
-      outputRating: Math.round(cfg.heavyDamage * 2.5),
+      controlRating: 22,
+      outputRating: 24,
     },
     attributes: {
-      strength: Math.min(100, Math.round(cfg.lightDamage * 4.5)),
-      agility: Math.min(100, Math.round(cfg.moveSpeed * 7.2)),
-      vitality: Math.min(100, Math.round(cfg.maxHp / 14)),
-      cursedControl: cfg.usesCe ? Math.min(100, Math.round(cfg.ceRegenRate * 7)) : 20,
-      perception: cfg.hasInfinity ? 95 : 68,
-      potentialTier: tier,
+      strength: 24,
+      agility: 25,
+      vitality: 26,
+      cursedEnergyReserves: 24,
+      cursedControl: 22,
+      perception: 24,
+      mentalFortitude: 24,
+      techniqueAptitude: 22,
+      potentialTier: 'Grade 3',
+      potentialImpression: 'Steady Vessel',
     },
-    techniqueMastery: 12,
-    age: 17,
-    lifetimeStage: 'Youth',
-    historicalEra: 'Modern Era (2018)',
+    progression: {
+      fatigue: 0,
+      simDaysElapsed: 0,
+      dailyTrainingCount: 0,
+      trainingCountsByActivity: {},
+      totalTrainingSessions: 0,
+      practicalCombatExp: 0,
+      lifeEvents: [`Awakened in the ${era} as an ordinary sorcerer.`],
+    },
+    techniqueMastery: 8,
+    age,
+    lifetimeStage: getLifetimeStageForAge(age),
+    historicalEra: era,
     reincarnationLineage: {
       generation: 1,
-      lineageId: `lin_${cfg.id}_modern`,
+      lineageId: `lin_first_${era.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)}`,
       sealedEchoes: 0,
     },
     previousIncarnations: [],

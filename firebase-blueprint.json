@@ -222,7 +222,7 @@
     },
     "OpenWorldCharacter": {
       "title": "OpenWorldCharacter",
-      "description": "Persistent open-world sorcerer identity, progression, reincarnation lineage, and Shibuya exploration state.",
+      "description": "Persistent open-world sorcerer identity, background, innate technique, attributes, progression, and Shibuya exploration state.",
       "type": "object",
       "properties": {
         "uid": {
@@ -256,72 +256,133 @@
             "ryu", "yuki", "kenjaku", "hanami", "uro",
             "dagon", "meimei", "kusakabe", "uraume"
           ],
-          "description": "Compatible appearance/technique preset ID."
+          "description": "3D silhouette rig ID."
+        },
+        "outfitColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "primaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accentColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hairColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accessoryType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "weaponType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "backgroundId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "backgroundName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "innateTechniqueId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_]+$"
         },
         "innateTechniqueName": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 60,
-          "description": "Primary innate cursed technique name."
+          "maxLength": 60
+        },
+        "techniqueCategory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "techniqueRarity": {
+          "type": "string",
+          "enum": ["Common", "Uncommon", "Rare", "Exceptionally Rare", "Unique Limitation"]
+        },
+        "techniqueCeiling": {
+          "type": "integer"
+        },
+        "usesCursedEnergy": {
+          "type": "boolean"
+        },
+        "discoveredApplicationIds": {
+          "type": "array",
+          "items": { "type": "string" }
         },
         "cursedEnergyCurrent": {
-          "type": "integer",
-          "description": "Current cursed energy reserve."
+          "type": "integer"
         },
         "cursedEnergyMax": {
-          "type": "integer",
-          "description": "Maximum cursed energy reserve."
+          "type": "integer"
         },
+        "strength": { "type": "integer" },
+        "agility": { "type": "integer" },
+        "vitality": { "type": "integer" },
+        "cursedEnergyReserves": { "type": "integer" },
+        "cursedControl": { "type": "integer" },
+        "perception": { "type": "integer" },
+        "mentalFortitude": { "type": "integer" },
+        "techniqueAptitude": { "type": "integer" },
         "potentialTier": {
           "type": "string",
-          "enum": ["Grade 4", "Grade 3", "Grade 2", "Grade 1", "Special Grade"],
-          "description": "Current sorcerer grade potential."
+          "enum": ["Grade 4", "Grade 3", "Grade 2", "Grade 1", "Special Grade"]
         },
-        "techniqueMastery": {
-          "type": "integer",
-          "description": "Technique mastery score (0-100)."
+        "potentialImpression": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
         },
-        "age": {
-          "type": "integer",
-          "description": "Character age in years."
-        },
+        "techniqueMastery": { "type": "integer" },
+        "fatigue": { "type": "integer" },
+        "simDaysElapsed": { "type": "integer" },
+        "totalTrainingSessions": { "type": "integer" },
+        "practicalCombatExp": { "type": "integer" },
+        "age": { "type": "integer" },
         "lifetimeStage": {
           "type": "string",
-          "enum": ["Youth", "Prime", "Veteran", "Elder", "Reincarnated Vessel"],
-          "description": "Current lifecycle stage."
+          "enum": ["Childhood", "Adolescence", "Young Adulthood", "Adulthood", "Later Life"]
         },
         "historicalEra": {
           "type": "string",
-          "enum": ["Modern Era (2018)", "Golden Heian Era", "Edo Period", "Meiji Era"],
-          "description": "Origin era of the character or lineage."
+          "enum": ["Modern Era (2018)", "Golden Heian Era", "Edo Period", "Meiji Era"]
         },
-        "reincarnationGen": {
-          "type": "integer",
-          "description": "Lineage generation counter."
-        },
-        "cursedRemnants": {
-          "type": "integer",
-          "description": "Collected cursed remnants."
-        },
-        "purifiedWards": {
-          "type": "integer",
-          "description": "Shrine/barrier purification count."
-        },
+        "reincarnationGen": { "type": "integer" },
+        "cursedRemnants": { "type": "integer" },
+        "purifiedWards": { "type": "integer" },
         "discoveredLocations": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "List of discovered open-world district IDs."
+          "items": { "type": "string" }
         },
         "completedInteractions": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "List of completed open-world interactable IDs."
+          "items": { "type": "string" }
+        },
+        "lifeEvents": {
+          "type": "array",
+          "items": { "type": "string" }
         },
         "lastDistrictId": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 40,
-          "description": "Last occupied district ID."
+          "maxLength": 40
         },
         "lastX": { "type": "number" },
         "lastY": { "type": "number" },
@@ -335,11 +396,38 @@
         "characterId",
         "displayName",
         "baseFighterId",
+        "outfitColor",
+        "primaryColor",
+        "accentColor",
+        "hairColor",
+        "accessoryType",
+        "weaponType",
+        "backgroundId",
+        "backgroundName",
+        "innateTechniqueId",
         "innateTechniqueName",
+        "techniqueCategory",
+        "techniqueRarity",
+        "techniqueCeiling",
+        "usesCursedEnergy",
+        "discoveredApplicationIds",
         "cursedEnergyCurrent",
         "cursedEnergyMax",
+        "strength",
+        "agility",
+        "vitality",
+        "cursedEnergyReserves",
+        "cursedControl",
+        "perception",
+        "mentalFortitude",
+        "techniqueAptitude",
         "potentialTier",
+        "potentialImpression",
         "techniqueMastery",
+        "fatigue",
+        "simDaysElapsed",
+        "totalTrainingSessions",
+        "practicalCombatExp",
         "age",
         "lifetimeStage",
         "historicalEra",
@@ -348,11 +436,148 @@
         "purifiedWards",
         "discoveredLocations",
         "completedInteractions",
+        "lifeEvents",
         "lastDistrictId",
         "lastX",
         "lastY",
         "lastZ",
         "lastYaw",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OpenWorldJournal": {
+      "title": "OpenWorldJournal",
+      "description": "Private owner-only Phase 03 open-world player journal storing native NPC relationship maps, quest progress maps, bounded clues, items, flags, and claimed reward IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID matching document ID."
+        },
+        "relationships": {
+          "type": "object",
+          "description": "Native map keyed by known NPC ID storing multi-axis relationship metrics, moods, talk counts, and memories (max 16 entries)."
+        },
+        "quests": {
+          "type": "object",
+          "description": "Native map keyed by known Quest ID storing active/completed/failed/locked progress, decisions, and rewardClaimed state (max 16 entries)."
+        },
+        "discoveredClues": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded list of discovered Shibuya rumor and clue IDs (max 40)."
+        },
+        "verifiedClues": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded list of corroborated clue IDs (max 40)."
+        },
+        "inventoryItems": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded list of quest and investigation item IDs (max 40)."
+        },
+        "playerFlags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded list of narrative and dialogue consequence flags (max 64)."
+        },
+        "claimedRewardIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded list of claimed quest reward IDs for duplicate-payout protection (max 40)."
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Client simulation journal timestamp in milliseconds."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "relationships",
+        "quests",
+        "discoveredClues",
+        "verifiedClues",
+        "inventoryItems",
+        "playerFlags",
+        "claimedRewardIds",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OpenWorldSocietyLedger": {
+      "title": "OpenWorldSocietyLedger",
+      "description": "Private owner-only Phase 04 Shibuya society ledger storing Yen currency, market inventory, faction memberships, clan lineage recognition, 8-axis reputation, cooldowns, transaction nonces, and uncovered secret IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID matching document ID."
+        },
+        "yen": {
+          "type": "integer",
+          "description": "Bounded Shibuya Yen balance (0 - 10,000,000)."
+        },
+        "ownedItems": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Bounded list of player-owned market items and cursed tools (max 24)."
+        },
+        "memberships": {
+          "type": "object",
+          "description": "Native map keyed by allowlisted organization ID storing rankIndex, rankTitle, standing, joinedSimDay, and stipendLastClaimedDay (max 9)."
+        },
+        "affiliatedClanId": {
+          "type": "string",
+          "enum": ["clan_kamo", "clan_zenin", "clan_gojo_branch", "clan_inagawa_minor", null],
+          "description": "Optional clan lineage identifier or null."
+        },
+        "reputation": {
+          "type": "object",
+          "description": "Multi-dimensional social reputation profile across 6 bounded scalars and 2 allowlisted org/clan standing maps."
+        },
+        "workCooldowns": {
+          "type": "object",
+          "description": "Bounded map of business/contract cooldown timestamps in epoch milliseconds (max 24)."
+        },
+        "claimedTransactionIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded deduplication log of processed transaction nonces (max 48)."
+        },
+        "knownSecretIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bounded list of uncovered world-event secret account IDs (max 48)."
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Client society simulation timestamp in milliseconds."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "yen",
+        "ownedItems",
+        "memberships",
+        "affiliatedClanId",
+        "reputation",
+        "workCooldowns",
+        "claimedTransactionIds",
+        "knownSecretIds",
+        "updatedAtMs",
         "createdAt",
         "updatedAt"
       ]
@@ -374,6 +599,15 @@
     "/open_world_characters/{userId}": {
       "schema": { "$ref": "#/entities/OpenWorldCharacter" },
       "description": "Owner-only persistent Open World character identity and exploration state."
+    },
+    "/open_world_journals/{userId}": {
+      "schema": { "$ref": "#/entities/OpenWorldJournal" },
+      "description": "Owner-only persistent Open World NPC relationships, quests, clues, and flags journal."
+    },
+    "/open_world_society_ledgers/{userId}": {
+      "schema": { "$ref": "#/entities/OpenWorldSocietyLedger" },
+      "description": "Owner-only persistent Open World Yen, market inventory, faction memberships, reputation, and known secrets ledger."
     }
   }
 }
+

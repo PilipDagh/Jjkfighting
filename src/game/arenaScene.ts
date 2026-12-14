@@ -18,11 +18,15 @@ import {
 import { PlayableFighterConfig, PlayableId } from './rosterData';
 import type { FinisherStyle } from './ultimateMovesets';
 import type { DomainCreatureState, NetOpenWorldPlayer } from '../shared/protocol';
-import type { OpenWorldInteractableDef } from '../shared/openWorldTypes';
+import type { OpenWorldSimulationSnapshot, PlayerJournalState } from '../shared/openWorldNpcQuestTypes';
 import {
   OpenWorldRegionController,
+  type ProjectedAnomalyMarker,
+  type ProjectedClueMarker,
   type ProjectedInteractableMarker,
+  type ProjectedNpcMarker,
   type ProjectedOpenWorldPlayerMarker,
+  type UnifiedWorldTarget,
   type WeatherPreset,
 } from './openWorldRegion';
 import { createProceduralTextures, ProceduralTextureSet } from './textures';
@@ -95,6 +99,7 @@ export interface ProjectedFighterMarker {
 
 interface ManagedRig {
   characterId: PlayableId;
+  appearanceSignature: string;
   rig: FighterRig;
   interpX: number;
   interpY: number;
@@ -849,7 +854,9 @@ export class ArenaSceneController {
     playerX: number;
     playerZ: number;
     cooldowns: Record<string, number>;
-  }): OpenWorldInteractableDef | null {
+    worldSim?: OpenWorldSimulationSnapshot | null;
+    journal?: PlayerJournalState | null;
+  }): UnifiedWorldTarget | null {
     return this.openWorldRegion.update(params);
   }
 
@@ -859,9 +866,14 @@ export class ArenaSceneController {
     localX: number;
     localZ: number;
     cooldowns: Record<string, number>;
+    worldSim?: OpenWorldSimulationSnapshot | null;
+    journal?: PlayerJournalState | null;
   }): {
     playerMarkers: ProjectedOpenWorldPlayerMarker[];
     interactableMarkers: ProjectedInteractableMarker[];
+    npcMarkers: ProjectedNpcMarker[];
+    clueMarkers: ProjectedClueMarker[];
+    anomalyMarkers: ProjectedAnomalyMarker[];
   } {
     this.camera.updateMatrixWorld();
     return this.openWorldRegion.projectWorldMarkers({
@@ -876,9 +888,17 @@ export class ArenaSceneController {
     this.spawnVfxOrb(x, y + 1.1, z, 0, 1.4, 0, clr, 0.55, 6, 0.85);
   }
 
+  private getAppearanceSignature(config: PlayableFighterConfig): string {
+    return `${config.id}|${config.outfitColor}|${config.primaryColor}|${config.accentColor}|${config.hairColor}|${config.accessoryType}|${config.weaponType}`;
+  }
+
+  private viewModelAppearanceSig = '';
+
   public setLocalViewModelCharacter(config: PlayableFighterConfig): void {
-    if (this.viewModelCharId === config.id) return;
+    const sig = this.getAppearanceSignature(config);
+    if (this.viewModelCharId === config.id && this.viewModelAppearanceSig === sig) return;
     this.viewModelCharId = config.id;
+    this.viewModelAppearanceSig = sig;
     const wasVisible = this.viewModel.root.visible;
     this.camera.remove(this.viewModel.root);
     this.viewModel = buildFirstPersonViewModel(config);
@@ -893,8 +913,9 @@ export class ArenaSceneController {
     z: number,
     facingAngle: number,
   ): ManagedRig {
+    const sig = this.getAppearanceSignature(config);
     const existing = this.managedRigs.get(id);
-    if (existing && existing.characterId === config.id) {
+    if (existing && existing.characterId === config.id && existing.appearanceSignature === sig) {
       return existing;
     }
     if (existing) {
@@ -906,6 +927,7 @@ export class ArenaSceneController {
     this.scene.add(rig.root);
     const entry: ManagedRig = {
       characterId: config.id,
+      appearanceSignature: sig,
       rig,
       interpX: x,
       interpY: 0,

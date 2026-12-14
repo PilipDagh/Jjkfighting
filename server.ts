@@ -51,6 +51,8 @@ async function startServer() {
   });
 
   const openWorldEngine = new OpenWorldServerEngine({
+    societyStatePath: path.resolve(__dirname, '.data/shibuya-society-state.json'),
+    societyCycleRealSec: 45,
     sendToPlayer: (playerId, msg) => {
       sendJson(playerSockets.get(playerId), msg);
     },
@@ -183,7 +185,10 @@ async function startServer() {
               playerId: currentId,
               playerName: msg.playerName || 'Sorcerer',
               baseFighterId: msg.baseFighterId,
+              creationInput: msg.creationInput,
               savedProfile: msg.savedProfile,
+              savedJournal: msg.savedJournal,
+              savedSociety: msg.savedSociety,
               preferredInstanceId: msg.preferredInstanceId,
             });
           };
@@ -200,6 +205,46 @@ async function startServer() {
         }
         case 'world:interact': {
           openWorldEngine.handleInteract(activeId, msg.interactableId);
+          break;
+        }
+        case 'world:train': {
+          openWorldEngine.handleTrain(activeId, msg.activityId);
+          break;
+        }
+        case 'world:advance_time': {
+          openWorldEngine.handleAdvanceTime(activeId, msg.days);
+          break;
+        }
+        case 'world:npc_talk': {
+          openWorldEngine.handleNpcTalk(activeId, msg.npcId);
+          break;
+        }
+        case 'world:npc_choice': {
+          openWorldEngine.handleNpcChoice(activeId, msg.npcId, msg.nodeId, msg.optionId);
+          break;
+        }
+        case 'world:npc_close': {
+          openWorldEngine.handleNpcClose(activeId, msg.npcId);
+          break;
+        }
+        case 'world:clue_investigate': {
+          openWorldEngine.handleInvestigateClue(activeId, msg.clueId);
+          break;
+        }
+        case 'world:anomaly_engage': {
+          openWorldEngine.handleEngageAnomaly(activeId, msg.anomalyId);
+          break;
+        }
+        case 'world:quest_action': {
+          openWorldEngine.handleQuestAction(activeId, msg.action, msg.questId);
+          break;
+        }
+        case 'world:party_action': {
+          openWorldEngine.handlePartyAction(activeId, msg);
+          break;
+        }
+        case 'world:society_action': {
+          openWorldEngine.handleSocietyAction(activeId, msg.action);
           break;
         }
         case 'lobby:list': {
@@ -324,6 +369,7 @@ async function startServer() {
 
   const shutdown = () => {
     clearInterval(simInterval);
+    openWorldEngine.saveSocietySnapshotToDisk();
     wss.close();
     server.close();
   };

@@ -6,6 +6,8 @@ interface MobileControlsProps {
   openWorldMode?: boolean;
   interactLabel?: string | null;
   onInteract?: () => void;
+  onOpenJournal?: () => void;
+  onOpenSociety?: () => void;
   playerCharacterId: PlayableId;
   hasSimpleDomain: boolean;
   megumiSummonName: string;
@@ -27,6 +29,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   openWorldMode = false,
   interactLabel = null,
   onInteract,
+  onOpenJournal,
+  onOpenSociety,
   playerCharacterId,
   hasSimpleDomain,
   megumiSummonName,
@@ -158,6 +162,34 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       >
         {openWorldMode ? (
           <div className="flex flex-col items-end gap-2">
+            <div className="flex items-center gap-1.5">
+              {onOpenSociety && (
+                <button
+                  type="button"
+                  data-testid="mobile-btn-society"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    onOpenSociety();
+                  }}
+                  className="min-h-[40px] px-3 py-2 rounded-md bg-[#0e1324]/95 text-emerald-200 font-display text-xs font-bold uppercase tracking-wider border border-emerald-500/70"
+                >
+                  Society
+                </button>
+              )}
+              {onOpenJournal && (
+                <button
+                  type="button"
+                  data-testid="mobile-btn-journal"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    onOpenJournal();
+                  }}
+                  className="min-h-[40px] px-3.5 py-2 rounded-md bg-[#0e1324]/95 text-amber-200 font-display text-xs font-bold uppercase tracking-wider border border-amber-500/70"
+                >
+                  Journal
+                </button>
+              )}
+            </div>
             {interactLabel && onInteract && (
               <button
                 type="button"
@@ -166,7 +198,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                   e.stopPropagation();
                   onInteract();
                 }}
-                className="px-4 py-2.5 rounded-full bg-sky-500 text-slate-950 font-display text-xs font-extrabold uppercase tracking-wider border-2 border-white/80 max-w-[200px] truncate"
+                className="min-h-[44px] px-4 py-2.5 rounded-md bg-sky-500 text-slate-950 font-display text-xs font-extrabold uppercase tracking-wider border-2 border-white/80 max-w-[210px] truncate"
               >
                 {interactLabel}
               </button>

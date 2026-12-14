@@ -9,10 +9,26 @@ import {
   ServerToClientMessage,
   WorldDiscoveryMsg,
   WorldInteractionResultMsg,
+  WorldProgressionResultMsg,
   WorldSnapshotMsg,
   WorldVfxMsg,
 } from '../shared/protocol';
-import { OpenWorldCharacterProfile } from '../shared/openWorldTypes';
+import type {
+  OpenWorldCharacterProfile,
+  OpenWorldCreationInput,
+  TrainingActivityId,
+} from '../shared/openWorldTypes';
+import type {
+  CoOpPartyState,
+  OpenWorldDialogueView,
+  OpenWorldSimulationSnapshot,
+  PlayerJournalState,
+} from '../shared/openWorldNpcQuestTypes';
+import type {
+  OpenWorldSocietySnapshot,
+  PlayerSocietyState,
+  SocietyActionPayload,
+} from '../shared/openWorldSocietyTypes';
 import { PlayableId } from './rosterData';
 
 export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected';
@@ -29,11 +45,27 @@ export interface MultiplayerCallbacks {
   onMatchSnapshot?: (snapshot: MatchSnapshotMsg) => void;
   onMatchVfx?: (event: MatchVfxPayload) => void;
   onMatchResults?: (results: MatchResultsMsg) => void;
-  onWorldJoined?: (instance: NetWorldInstanceInfo, profile: OpenWorldCharacterProfile, authenticated: boolean) => void;
+  onWorldJoined?: (
+    instance: NetWorldInstanceInfo,
+    profile: OpenWorldCharacterProfile,
+    authenticated: boolean,
+    extras?: {
+      journal?: PlayerJournalState;
+      worldSim?: OpenWorldSimulationSnapshot;
+      parties?: CoOpPartyState[];
+      society?: OpenWorldSocietySnapshot;
+      playerSociety?: PlayerSocietyState;
+    },
+  ) => void;
   onWorldLeft?: (reason?: string) => void;
   onWorldError?: (code: string, message: string) => void;
   onWorldSnapshot?: (snapshot: WorldSnapshotMsg) => void;
   onWorldInteractionResult?: (result: WorldInteractionResultMsg) => void;
+  onWorldProgressionResult?: (result: WorldProgressionResultMsg) => void;
+  onWorldNpcDialogue?: (msg: Extract<ServerToClientMessage, { type: 'world:npc_dialogue' }>) => void;
+  onWorldJournalUpdate?: (msg: Extract<ServerToClientMessage, { type: 'world:journal_update' }>) => void;
+  onWorldPartyUpdate?: (msg: Extract<ServerToClientMessage, { type: 'world:party_update' }>) => void;
+  onWorldSocietyUpdate?: (msg: Extract<ServerToClientMessage, { type: 'world:society_update' }>) => void;
   onWorldVfx?: (vfx: WorldVfxMsg) => void;
   onWorldDiscovery?: (discovery: WorldDiscoveryMsg) => void;
   onLatency?: (rttMs: number) => void;
@@ -202,9 +234,12 @@ export class MultiplayerClient {
 
   public joinOpenWorld(params: {
     playerName: string;
-    baseFighterId: PlayableId;
+    baseFighterId?: PlayableId;
+    creationInput?: OpenWorldCreationInput;
     idToken?: string;
     savedProfile?: Partial<OpenWorldCharacterProfile>;
+    savedJournal?: Partial<PlayerJournalState>;
+    savedSociety?: Partial<PlayerSocietyState>;
     preferredInstanceId?: string;
   }): void {
     this.playerName = params.playerName.trim() || 'Sorcerer';
@@ -212,8 +247,11 @@ export class MultiplayerClient {
       type: 'world:join',
       playerName: this.playerName,
       baseFighterId: params.baseFighterId,
+      creationInput: params.creationInput,
       idToken: params.idToken,
       savedProfile: params.savedProfile,
+      savedJournal: params.savedJournal,
+      savedSociety: params.savedSociety,
       preferredInstanceId: params.preferredInstanceId,
     });
   }
@@ -238,6 +276,51 @@ export class MultiplayerClient {
 
   public sendOpenWorldInteract(interactableId: string): void {
     this.send({ type: 'world:interact', interactableId });
+  }
+
+  public sendOpenWorldTrain(activityId: TrainingActivityId): void {
+    this.send({ type: 'world:train', activityId });
+  }
+
+  public sendOpenWorldAdvanceTime(days: number): void {
+    this.send({ type: 'world:advance_time', days });
+  }
+
+  public sendNpcTalk(npcId: string): void {
+    this.send({ type: 'world:npc_talk', npcId });
+  }
+
+  public sendNpcChoice(npcId: string, nodeId: string, optionId: string): void {
+    this.send({ type: 'world:npc_choice', npcId, nodeId, optionId });
+  }
+
+  public sendNpcClose(npcId?: string): void {
+    this.send({ type: 'world:npc_close', npcId });
+  }
+
+  public sendInvestigateClue(clueId: string): void {
+    this.send({ type: 'world:clue_investigate', clueId });
+  }
+
+  public sendEngageAnomaly(anomalyId: string): void {
+    this.send({ type: 'world:anomaly_engage', anomalyId });
+  }
+
+  public sendQuestAction(action: 'accept' | 'claim' | 'abandon', questId: string): void {
+    this.send({ type: 'world:quest_action', action, questId });
+  }
+
+  public sendPartyAction(params: {
+    action: 'create' | 'join' | 'leave' | 'set_quest';
+    partyId?: string;
+    partyName?: string;
+    questId?: string | null;
+  }): void {
+    this.send({ type: 'world:party_action', ...params });
+  }
+
+  public sendSocietyAction(action: SocietyActionPayload): void {
+    this.send({ type: 'world:society_action', action });
   }
 
   private handleServerMessage(msg: ServerToClientMessage): void {
@@ -279,7 +362,13 @@ export class MultiplayerClient {
         this.callbacks.onMatchResults?.(msg);
         break;
       case 'world:joined':
-        this.callbacks.onWorldJoined?.(msg.instance, msg.profile, msg.authenticated);
+        this.callbacks.onWorldJoined?.(msg.instance, msg.profile, msg.authenticated, {
+          journal: msg.journal,
+          worldSim: msg.worldSim,
+          parties: msg.parties,
+          society: msg.society,
+          playerSociety: msg.playerSociety,
+        });
         break;
       case 'world:left':
         this.callbacks.onWorldLeft?.(msg.reason);
@@ -292,6 +381,21 @@ export class MultiplayerClient {
         break;
       case 'world:interaction_result':
         this.callbacks.onWorldInteractionResult?.(msg);
+        break;
+      case 'world:progression_result':
+        this.callbacks.onWorldProgressionResult?.(msg);
+        break;
+      case 'world:npc_dialogue':
+        this.callbacks.onWorldNpcDialogue?.(msg);
+        break;
+      case 'world:journal_update':
+        this.callbacks.onWorldJournalUpdate?.(msg);
+        break;
+      case 'world:party_update':
+        this.callbacks.onWorldPartyUpdate?.(msg);
+        break;
+      case 'world:society_update':
+        this.callbacks.onWorldSocietyUpdate?.(msg);
         break;
       case 'world:vfx':
         this.callbacks.onWorldVfx?.(msg);

@@ -10,7 +10,11 @@ import {
   MainMenuScreen,
 } from './components/MenuScreens';
 import { MobileControls } from './components/MobileControls';
+import { OpenWorldCreationScreen } from './components/OpenWorldCreationScreen';
+import { OpenWorldDialogueModal } from './components/OpenWorldDialogueModal';
 import { OpenWorldHud } from './components/OpenWorldHud';
+import { OpenWorldJournalModal } from './components/OpenWorldJournalModal';
+import { OpenWorldSocietyModal } from './components/OpenWorldSocietyModal';
 import {
   CreateLobbyScreen,
   JoinLobbyScreen,
@@ -20,19 +24,29 @@ import {
 import { MatchResultsScreen, PauseModal, SettingsModal } from './components/StatusModals';
 import { ArenaSceneController, SceneFighterEntry } from './game/arenaScene';
 import { SoundEngine } from './game/audioSynth';
+import { createInitialPlayerJournal } from './game/openWorldQuests';
 import type {
+  ProjectedAnomalyMarker,
+  ProjectedClueMarker,
   ProjectedInteractableMarker,
+  ProjectedNpcMarker,
   ProjectedOpenWorldPlayerMarker,
+  UnifiedWorldTarget,
   WeatherPreset,
 } from './game/openWorldRegion';
 import { auth, testConnection } from './lib/firebase';
 import {
   bootstrapSignedInUser,
+  createOpenWorldCharacter,
   deleteMatchRecord,
-  loadOrCreateOpenWorldCharacter,
+  loadExistingOpenWorldCharacter,
+  loadOpenWorldJournal,
+  loadOpenWorldSocietyLedger,
   MatchRecordData,
   recordMatchOutcome,
   saveOpenWorldCharacter,
+  saveOpenWorldJournal,
+  saveOpenWorldSocietyLedger,
   saveSorcererPreferences,
   signInWithGoogle,
   signOutAccount,
@@ -88,6 +102,7 @@ import {
 } from './game/hudTypes';
 import { ConnectionStatus, MultiplayerClient } from './game/multiplayerClient';
 import {
+  AccessoryVisualType,
   GameMode,
   getRivalInteraction,
   pickRandomOpponent,
@@ -95,7 +110,18 @@ import {
   PlayableId,
   SkillDef,
   SkillSpecialFlag,
+  WeaponVisualType,
 } from './game/rosterData';
+import type {
+  CoOpPartyState,
+  OpenWorldDialogueView,
+  OpenWorldSimulationSnapshot,
+  PlayerJournalState,
+} from './shared/openWorldNpcQuestTypes';
+import type {
+  OpenWorldSocietySnapshot,
+  PlayerSocietyState,
+} from './shared/openWorldSocietyTypes';
 import {
   createInitialOpenWorldProfile,
   getDistrictAtPosition,
@@ -106,8 +132,9 @@ import {
   OPEN_WORLD_JUMP_VELOCITY,
   resolveOpenWorldCollisions,
   type OpenWorldCharacterProfile,
+  type OpenWorldCreationInput,
   type OpenWorldDistrictDef,
-  type OpenWorldInteractableDef,
+  type TrainingActivityId,
 } from './shared/openWorldTypes';
 import {
   CombatActionType,
@@ -208,6 +235,23 @@ function toFighterHudInfo(
   };
 }
 
+function applyOpenWorldAppearanceToFighter(
+  fs: FighterState,
+  appearance?: OpenWorldCharacterProfile['appearance'],
+): void {
+  if (!appearance) return;
+  fs.config = {
+    ...fs.config,
+    outfitColor: appearance.outfitColor || fs.config.outfitColor,
+    primaryColor: appearance.primaryColor || fs.config.primaryColor,
+    accentColor: appearance.accentColor || fs.config.accentColor,
+    hairColor: appearance.hairColor || fs.config.hairColor,
+    skinColor: appearance.skinColor || fs.config.skinColor,
+    accessoryType: (appearance.accessoryType as AccessoryVisualType) || fs.config.accessoryType,
+    weaponType: (appearance.weaponType as WeaponVisualType) || fs.config.weaponType,
+  };
+}
+
 export function App() {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<ArenaSceneController | null>(null);
@@ -275,14 +319,29 @@ export function App() {
   const [worldProfile, setWorldProfile] = useState<OpenWorldCharacterProfile | null>(null);
   const [worldInstance, setWorldInstance] = useState<NetWorldInstanceInfo | null>(null);
   const [worldDistrict, setWorldDistrict] = useState<OpenWorldDistrictDef>(OPEN_WORLD_DISTRICTS[0]);
-  const [worldNearby, setWorldNearby] = useState<OpenWorldInteractableDef | null>(null);
+  const [worldNearby, setWorldNearby] = useState<UnifiedWorldTarget | null>(null);
+  const [worldSim, setWorldSim] = useState<OpenWorldSimulationSnapshot | null>(null);
+  const [worldJournal, setWorldJournal] = useState<PlayerJournalState | null>(null);
+  const [worldParties, setWorldParties] = useState<CoOpPartyState[]>([]);
+  const [worldSociety, setWorldSociety] = useState<OpenWorldSocietySnapshot | null>(null);
+  const [worldPlayerSociety, setWorldPlayerSociety] = useState<PlayerSocietyState | null>(null);
+  const [worldDialogue, setWorldDialogue] = useState<OpenWorldDialogueView | null>(null);
   const [worldCooldowns, setWorldCooldowns] = useState<Record<string, number>>({});
+  const [worldTrainCooldowns, setWorldTrainCooldowns] = useState<Record<string, number>>({});
+  const [worldAdvanceCooldown, setWorldAdvanceCooldown] = useState(0);
   const [worldPlayerMarkers, setWorldPlayerMarkers] = useState<ProjectedOpenWorldPlayerMarker[]>([]);
   const [worldIntMarkers, setWorldIntMarkers] = useState<ProjectedInteractableMarker[]>([]);
+  const [worldNpcMarkers, setWorldNpcMarkers] = useState<ProjectedNpcMarker[]>([]);
+  const [worldClueMarkers, setWorldClueMarkers] = useState<ProjectedClueMarker[]>([]);
+  const [worldAnomalyMarkers, setWorldAnomalyMarkers] = useState<ProjectedAnomalyMarker[]>([]);
   const [worldDossierOpen, setWorldDossierOpen] = useState(false);
+  const [worldJournalOpen, setWorldJournalOpen] = useState(false);
+  const [worldSocietyOpen, setWorldSocietyOpen] = useState(false);
   const [worldWeather, setWorldWeather] = useState<WeatherPreset>('clear_night');
   const [worldAuthVerified, setWorldAuthVerified] = useState(false);
   const [worldNotice, setWorldNotice] = useState<string | null>(null);
+  const [checkingExistingWorldChar, setCheckingExistingWorldChar] = useState(false);
+  const [existingWorldChar, setExistingWorldChar] = useState<OpenWorldCharacterProfile | null>(null);
 
   const simRef = useRef({
     screen: (initialAutoStart ? 'playing' : 'main_menu') as ScreenId,
@@ -326,7 +385,14 @@ export function App() {
     worldSnapshot: null as WorldSnapshotMsg | null,
     worldRemoteFighters: new Map<string, FighterState>(),
     worldProfile: null as OpenWorldCharacterProfile | null,
+    worldSim: null as OpenWorldSimulationSnapshot | null,
+    worldJournal: null as PlayerJournalState | null,
+    worldParties: [] as CoOpPartyState[],
+    worldSociety: null as OpenWorldSocietySnapshot | null,
+    worldPlayerSociety: null as PlayerSocietyState | null,
     worldProfileDirty: false,
+    worldJournalDirty: false,
+    worldSocietyDirty: false,
     worldLocalX: 0,
     worldLocalY: 0,
     worldLocalZ: 6,
@@ -336,14 +402,29 @@ export function App() {
     worldDashTimer: 0,
     worldDashCooldown: 0,
     worldCooldowns: {} as Record<string, number>,
+    worldTrainCooldowns: {} as Record<string, number>,
+    worldAdvanceCooldown: 0,
+    worldCooldownUiAccum: 0,
     worldNearbyId: null as string | null,
+    worldNearbyTarget: null as UnifiedWorldTarget | null,
+    worldNearbyKey: '' as string,
     worldDossierOpen: false,
+    worldJournalOpen: false,
+    worldSocietyOpen: false,
+    worldDialogueOpen: false,
     worldAuthVerified: false,
+    worldNeedsFirestoreCreate: false,
     worldNoticeTimer: 0,
     worldPersistAccum: 0,
+    lastWorldSimUiKey: '',
+    lastWorldPartyUiKey: '',
+    lastWorldSocietyUiKey: '',
     worldPendingJoin: null as {
-      baseFighterId: PlayableId;
+      baseFighterId?: PlayableId;
+      creationInput?: OpenWorldCreationInput;
       savedProfile?: OpenWorldCharacterProfile;
+      savedJournal?: PlayerJournalState;
+      savedSociety?: PlayerSocietyState;
       idToken?: string;
     } | null,
     // Common match state
@@ -656,6 +737,28 @@ export function App() {
   }, [worldDossierOpen, exitCanvasPointerLock]);
 
   useEffect(() => {
+    simRef.current.worldJournalOpen = worldJournalOpen;
+    if (worldJournalOpen) {
+      exitCanvasPointerLock();
+    }
+  }, [worldJournalOpen, exitCanvasPointerLock]);
+
+  useEffect(() => {
+    simRef.current.worldSocietyOpen = worldSocietyOpen;
+    if (worldSocietyOpen) {
+      exitCanvasPointerLock();
+    }
+  }, [worldSocietyOpen, exitCanvasPointerLock]);
+
+  useEffect(() => {
+    const open = Boolean(worldDialogue);
+    simRef.current.worldDialogueOpen = open;
+    if (open) {
+      exitCanvasPointerLock();
+    }
+  }, [worldDialogue, exitCanvasPointerLock]);
+
+  useEffect(() => {
     firebaseUserRef.current = firebaseUser;
   }, [firebaseUser]);
 
@@ -720,6 +823,31 @@ export function App() {
       unsubMatches?.();
     };
   }, [authReady, firebaseUser]);
+
+  // Refresh existing Open World character check if user signs in/out while on creation screen
+  useEffect(() => {
+    if (screen !== 'open_world_create') return;
+    if (!authReady || !firebaseUser) {
+      setExistingWorldChar(null);
+      setCheckingExistingWorldChar(false);
+      return;
+    }
+    let active = true;
+    setCheckingExistingWorldChar(true);
+    void loadExistingOpenWorldCharacter(firebaseUser.uid)
+      .then((prof) => {
+        if (active) setExistingWorldChar(prof);
+      })
+      .catch(() => {
+        if (active) setExistingWorldChar(null);
+      })
+      .finally(() => {
+        if (active) setCheckingExistingWorldChar(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [screen, authReady, firebaseUser]);
 
   // Persist completed match outcome to Firestore when signed in (never for Open World)
   useEffect(() => {
@@ -873,16 +1001,49 @@ export function App() {
     void saveOpenWorldCharacter(user.uid, snapshotProfile).catch(() => {});
   }, []);
 
-  const triggerOpenWorldInteract = useCallback((explicitId?: string) => {
+  const flushOpenWorldJournalSave = useCallback(() => {
     const s = simRef.current;
-    if (!s.isOpenWorld || s.screen !== 'playing' || s.worldDossierOpen) return;
-    const targetId = explicitId ?? s.worldNearbyId;
-    if (!targetId) {
-      setWorldNotice('Move closer to a Shrine, Cache, Terminal, or Dojo Post to interact.');
+    const user = firebaseUserRef.current;
+    if (!user || !s.worldAuthVerified || !s.worldJournal) return;
+    s.worldJournalDirty = false;
+    void saveOpenWorldJournal(user.uid, s.worldJournal).catch(() => {});
+  }, []);
+
+  const flushOpenWorldSocietySave = useCallback(() => {
+    const s = simRef.current;
+    const user = firebaseUserRef.current;
+    if (!user || !s.worldAuthVerified || !s.worldPlayerSociety) return;
+    s.worldSocietyDirty = false;
+    void saveOpenWorldSocietyLedger(user.uid, s.worldPlayerSociety).catch(() => {});
+  }, []);
+
+  const triggerOpenWorldInteract = useCallback((explicitTarget?: UnifiedWorldTarget) => {
+    const s = simRef.current;
+    if (
+      !s.isOpenWorld ||
+      s.screen !== 'playing' ||
+      s.worldDossierOpen ||
+      s.worldJournalOpen ||
+      s.worldSocietyOpen ||
+      s.worldDialogueOpen
+    ) {
+      return;
+    }
+    const target = explicitTarget ?? s.worldNearbyTarget;
+    if (!target) {
+      setWorldNotice('Move closer to an NPC, Clue, Anomaly, or Shrine to interact.');
       s.worldNoticeTimer = 2.0;
       return;
     }
-    mpClientRef.current?.sendOpenWorldInteract(targetId);
+    if (target.targetType === 'npc') {
+      mpClientRef.current?.sendNpcTalk(target.id);
+    } else if (target.targetType === 'clue') {
+      mpClientRef.current?.sendInvestigateClue(target.id);
+    } else if (target.targetType === 'anomaly') {
+      mpClientRef.current?.sendEngageAnomaly(target.id);
+    } else {
+      mpClientRef.current?.sendOpenWorldInteract(target.id);
+    }
   }, []);
 
   const cycleOpenWorldWeather = useCallback(() => {
@@ -895,40 +1056,87 @@ export function App() {
   }, []);
 
   const enterOpenWorld = useCallback(
-    async (fighterId: PlayableId) => {
+    async (params: {
+      creationInput?: OpenWorldCreationInput;
+      savedProfile?: OpenWorldCharacterProfile;
+    }) => {
       soundRef.current?.unlock();
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
+      const effectiveName = (
+        params.savedProfile?.displayName ??
+        params.creationInput?.displayName ??
+        playerName
+      )
+        .trim()
+        .slice(0, 20) || 'Sorcerer';
+      const rigId: PlayableId =
+        params.savedProfile?.appearance.baseFighterId ??
+        params.creationInput?.appearance?.baseFighterId ??
+        'yuji';
+
+      setPlayerName(effectiveName);
+
       const s = simRef.current;
+      s.playerName = effectiveName;
       s.isMultiplayer = false;
       s.isOpenWorld = true;
       s.mode = 'open_world';
-      s.playerId = fighterId;
+      s.playerId = rigId;
       s.worldSnapshot = null;
       s.worldRemoteFighters.clear();
+      s.worldSim = null;
+      s.worldJournal = null;
+      s.worldParties = [];
+      s.worldSociety = null;
+      s.worldPlayerSociety = null;
       s.worldCooldowns = {};
+      s.worldTrainCooldowns = {};
+      s.worldAdvanceCooldown = 0;
       s.worldDashTimer = 0;
       s.worldDashCooldown = 0;
       s.worldLocalVy = 0;
       s.worldGrounded = true;
       s.worldIsMoving = false;
       s.worldProfileDirty = false;
+      s.worldJournalDirty = false;
+      s.worldSocietyDirty = false;
       s.worldAuthVerified = false;
       s.worldNearbyId = null;
+      s.worldNearbyTarget = null;
+      s.worldNearbyKey = '';
+      s.lastWorldSimUiKey = '';
+      s.lastWorldPartyUiKey = '';
+      s.lastWorldSocietyUiKey = '';
       s.keys.clear();
       s.justPressed.clear();
       s.mobileActions = [];
       setWorldDossierOpen(false);
+      setWorldJournalOpen(false);
+      setWorldSocietyOpen(false);
+      setWorldDialogue(null);
       setWorldAuthVerified(false);
       setWorldNearby(null);
+      setWorldSim(null);
+      setWorldJournal(null);
+      setWorldParties([]);
+      setWorldSociety(null);
+      setWorldPlayerSociety(null);
       setWorldPlayerMarkers([]);
       setWorldIntMarkers([]);
+      setWorldNpcMarkers([]);
+      setWorldClueMarkers([]);
+      setWorldAnomalyMarkers([]);
+      setWorldTrainCooldowns({});
+      setWorldAdvanceCooldown(0);
 
       setLoadingInfo({
         title: 'Shibuya Open World',
-        subtitle: `Connecting to shared Tokyo district as ${PLAYABLE_FIGHTERS[fighterId].name}...`,
-        fighters: [{ id: 'local', name: playerName, characterId: fighterId }],
+        subtitle: params.savedProfile
+          ? `Resuming ${effectiveName}'s life in Shibuya...`
+          : `Awakening sorcerer fate in ${params.creationInput?.historicalEra ?? 'Modern Era (2018)'}...`,
+        fighters: [{ id: 'local', name: effectiveName, characterId: rigId }],
       });
       setScreen('loading');
 
@@ -938,57 +1146,106 @@ export function App() {
       soundRef.current?.startOpenWorldAmbience();
 
       let idToken: string | undefined;
-      let savedProfile: OpenWorldCharacterProfile = createInitialOpenWorldProfile({
-        accountUid: null,
-        displayName: playerName,
-        baseFighterId: fighterId,
-      });
-
+      let resolvedSaved: OpenWorldCharacterProfile | undefined = params.savedProfile;
+      let resolvedJournal: PlayerJournalState | undefined;
+      let resolvedSociety: PlayerSocietyState | undefined;
       const user = firebaseUserRef.current;
       if (user) {
         try {
           idToken = await user.getIdToken();
-          savedProfile = await loadOrCreateOpenWorldCharacter(user.uid, playerName, fighterId);
+          if (!resolvedSaved) {
+            resolvedSaved = (await loadExistingOpenWorldCharacter(user.uid)) ?? undefined;
+          }
+          resolvedJournal = (await loadOpenWorldJournal(user.uid)) ?? undefined;
+          resolvedSociety = (await loadOpenWorldSocietyLedger(user.uid)) ?? undefined;
         } catch {
-          savedProfile = createInitialOpenWorldProfile({
-            accountUid: user.uid,
-            displayName: playerName,
-            baseFighterId: fighterId,
-          });
+          // proceed cleanly
         }
       }
 
       if (!simRef.current.isOpenWorld) return;
 
-      s.worldProfile = savedProfile;
-      s.worldLocalX = savedProfile.lastPosition.x;
-      s.worldLocalY = savedProfile.lastPosition.y;
-      s.worldLocalZ = savedProfile.lastPosition.z;
-      s.localYaw = savedProfile.lastPosition.yaw;
+      s.worldNeedsFirestoreCreate = Boolean(user && !resolvedSaved);
+
+      const previewProfile =
+        resolvedSaved ??
+        createInitialOpenWorldProfile({
+          accountUid: user?.uid ?? null,
+          displayName: effectiveName,
+          baseFighterId: rigId,
+        });
+      const previewJournal = resolvedJournal ?? createInitialPlayerJournal(user?.uid ?? null);
+
+      s.worldProfile = previewProfile;
+      s.worldJournal = previewJournal;
+      s.worldPlayerSociety = resolvedSociety ?? null;
+      s.worldLocalX = previewProfile.lastPosition.x;
+      s.worldLocalY = previewProfile.lastPosition.y;
+      s.worldLocalZ = previewProfile.lastPosition.z;
+      s.localYaw = previewProfile.lastPosition.yaw;
       s.localPitch = 0;
-      setWorldProfile(savedProfile);
-      setWorldDistrict(getDistrictAtPosition(savedProfile.lastPosition.x, savedProfile.lastPosition.z) ?? OPEN_WORLD_DISTRICTS[0]);
+      setWorldProfile(previewProfile);
+      setWorldJournal(previewJournal);
+      if (resolvedSociety) setWorldPlayerSociety(resolvedSociety);
+      setWorldDistrict(
+        getDistrictAtPosition(previewProfile.lastPosition.x, previewProfile.lastPosition.z) ??
+          OPEN_WORLD_DISTRICTS[0],
+      );
 
       const client = mpClientRef.current;
       if (!client) return;
       s.worldPendingJoin = {
-        baseFighterId: fighterId,
-        savedProfile,
+        baseFighterId: rigId,
+        creationInput: params.creationInput,
+        savedProfile: resolvedSaved,
+        savedJournal: resolvedJournal,
+        savedSociety: resolvedSociety,
         idToken,
       };
-      client.connect(playerName);
+      client.connect(effectiveName);
       if (client.getStatus() === 'connected') {
         if (idToken) client.verifyFirebaseToken(idToken);
         client.joinOpenWorld({
-          playerName,
-          baseFighterId: fighterId,
+          playerName: effectiveName,
+          baseFighterId: rigId,
+          creationInput: params.creationInput,
           idToken,
-          savedProfile,
+          savedProfile: resolvedSaved,
+          savedJournal: resolvedJournal,
+          savedSociety: resolvedSociety,
         });
       }
     },
     [playerName, worldWeather],
   );
+
+  const openOpenWorldCreation = useCallback(async () => {
+    setSelectedMode('open_world');
+    setExistingWorldChar(null);
+    setScreen('open_world_create');
+    const user = firebaseUserRef.current;
+    if (user) {
+      setCheckingExistingWorldChar(true);
+      try {
+        const existing = await loadExistingOpenWorldCharacter(user.uid);
+        setExistingWorldChar(existing);
+      } catch {
+        setExistingWorldChar(null);
+      } finally {
+        setCheckingExistingWorldChar(false);
+      }
+    } else {
+      setCheckingExistingWorldChar(false);
+    }
+  }, []);
+
+  const handleOpenWorldTrain = useCallback((activityId: TrainingActivityId) => {
+    mpClientRef.current?.sendOpenWorldTrain(activityId);
+  }, []);
+
+  const handleOpenWorldAdvanceTime = useCallback((days: number) => {
+    mpClientRef.current?.sendOpenWorldAdvanceTime(days);
+  }, []);
 
   const handlePauseToggle = useCallback(() => {
     const s = simRef.current;
@@ -1007,17 +1264,33 @@ export function App() {
     const s = simRef.current;
     if (s.isOpenWorld) {
       flushOpenWorldProfileSave();
+      flushOpenWorldJournalSave();
+      flushOpenWorldSocietySave();
       mpClientRef.current?.leaveOpenWorld();
       soundRef.current?.stopOpenWorldAmbience();
       sceneRef.current?.setOpenWorldActive(false);
       s.isOpenWorld = false;
       s.worldPendingJoin = null;
       s.worldSnapshot = null;
+      s.worldSim = null;
+      s.worldJournal = null;
+      s.worldParties = [];
+      s.worldSociety = null;
+      s.worldPlayerSociety = null;
+      s.worldNearbyTarget = null;
       s.worldRemoteFighters.clear();
       s.worldAuthVerified = false;
       setWorldDossierOpen(false);
+      setWorldJournalOpen(false);
+      setWorldSocietyOpen(false);
+      setWorldDialogue(null);
       setWorldInstance(null);
       setWorldNearby(null);
+      setWorldSim(null);
+      setWorldJournal(null);
+      setWorldParties([]);
+      setWorldSociety(null);
+      setWorldPlayerSociety(null);
       setWorldAuthVerified(false);
     }
     if (s.isMultiplayer) {
@@ -1026,7 +1299,7 @@ export function App() {
     }
     setSettingsOpen(false);
     resetSoloMatchState('main_menu', selectedPlayer, selectedOpponent, 'versus');
-  }, [flushOpenWorldProfileSave, resetSoloMatchState, selectedOpponent, selectedPlayer]);
+  }, [flushOpenWorldJournalSave, flushOpenWorldProfileSave, flushOpenWorldSocietySave, resetSoloMatchState, selectedOpponent, selectedPlayer]);
 
   // Initialize MultiplayerClient callbacks
   useEffect(() => {
@@ -1047,8 +1320,11 @@ export function App() {
           client.joinOpenWorld({
             playerName: simRef.current.playerName,
             baseFighterId: pending.baseFighterId,
+            creationInput: pending.creationInput,
             idToken: pending.idToken,
             savedProfile: pending.savedProfile,
+            savedJournal: pending.savedJournal,
+            savedSociety: pending.savedSociety,
           });
         } else if (lobby) {
           setCurrentLobby(lobby);
@@ -1061,29 +1337,67 @@ export function App() {
         simRef.current.worldAuthVerified = authenticated;
         setWorldAuthVerified(authenticated);
       },
-      onWorldJoined: (instance, profile, authenticated) => {
+      onWorldJoined: (instance, profile, authenticated, extras) => {
         const s = simRef.current;
         s.isOpenWorld = true;
         s.isMultiplayer = false;
         s.mode = 'open_world';
+        s.playerId = profile.appearance.baseFighterId;
         s.worldPendingJoin = null;
         s.worldAuthVerified = authenticated;
         s.worldProfile = profile;
+        if (extras?.journal) s.worldJournal = extras.journal;
+        if (extras?.worldSim) s.worldSim = extras.worldSim;
+        if (extras?.parties) s.worldParties = extras.parties;
+        if (extras?.society) s.worldSociety = extras.society;
+        if (extras?.playerSociety) s.worldPlayerSociety = extras.playerSociety;
         s.worldLocalX = profile.lastPosition.x;
         s.worldLocalY = profile.lastPosition.y;
         s.worldLocalZ = profile.lastPosition.z;
         s.localYaw = profile.lastPosition.yaw;
         s.localPitch = 0;
         s.worldCooldowns = {};
-        s.worldNoticeTimer = 3.2;
+        s.worldNoticeTimer = 3.8;
+
+        s.player = createFighterState(
+          'player',
+          profile.appearance.baseFighterId,
+          profile.lastPosition.x,
+          profile.lastPosition.z,
+          yawToRigFacingAngle(profile.lastPosition.yaw),
+        );
+        applyOpenWorldAppearanceToFighter(s.player, profile.appearance);
+
+        if (authenticated && s.worldNeedsFirestoreCreate && firebaseUserRef.current) {
+          s.worldNeedsFirestoreCreate = false;
+          void createOpenWorldCharacter(firebaseUserRef.current.uid, profile).catch(() => {});
+          if (extras?.journal) {
+            void saveOpenWorldJournal(firebaseUserRef.current.uid, extras.journal).catch(() => {});
+          }
+          if (extras?.playerSociety) {
+            void saveOpenWorldSocietyLedger(firebaseUserRef.current.uid, extras.playerSociety).catch(() => {});
+          }
+        } else {
+          s.worldNeedsFirestoreCreate = false;
+          if (authenticated && firebaseUserRef.current && extras?.playerSociety) {
+            void saveOpenWorldSocietyLedger(firebaseUserRef.current.uid, extras.playerSociety).catch(() => {});
+          }
+        }
 
         const dist = getDistrictAtPosition(profile.lastPosition.x, profile.lastPosition.z) ?? OPEN_WORLD_DISTRICTS[0];
         setWorldAuthVerified(authenticated);
         setWorldProfile(profile);
+        if (extras?.journal) setWorldJournal(extras.journal);
+        if (extras?.worldSim) setWorldSim(extras.worldSim);
+        if (extras?.parties) setWorldParties(extras.parties);
+        if (extras?.society) setWorldSociety(extras.society);
+        if (extras?.playerSociety) setWorldPlayerSociety(extras.playerSociety);
         setWorldInstance(instance);
         setWorldCooldowns({});
         setWorldDistrict(dist);
-        setWorldNotice(`Entered ${instance.instanceId} · ${dist.name}`);
+        setWorldNotice(
+          `${profile.innateTechnique.name} (${profile.attributes.potentialTier}) · ${dist.name}`,
+        );
         sceneRef.current?.setOpenWorldActive(true);
         setScreen('playing');
       },
@@ -1093,6 +1407,58 @@ export function App() {
         s.worldSnapshot = snap;
         s.worldCooldowns = { ...snap.interactableCooldowns };
         setWorldInstance(snap.instance);
+
+        if (snap.worldSim) {
+          s.worldSim = snap.worldSim;
+          const simKey = `${snap.worldSim.worldDay}:${Math.floor(snap.worldSim.worldHour)}:${snap.worldSim.timePhase}:${snap.worldSim.worldEventFlags.length}:${snap.worldSim.anomalies
+            .map((a) => `${a.id}:${a.active ? a.integrity : 0}`)
+            .join(',')}`;
+          if (simKey !== s.lastWorldSimUiKey) {
+            s.lastWorldSimUiKey = simKey;
+            setWorldSim(snap.worldSim);
+          }
+        }
+        if (snap.localJournal && snap.localJournal.updatedAtMs !== s.worldJournal?.updatedAtMs) {
+          s.worldJournal = snap.localJournal;
+          setWorldJournal(snap.localJournal);
+        }
+        if (snap.parties) {
+          s.worldParties = snap.parties;
+          const pKey = snap.parties
+            .map((p) => `${p.partyId}:${p.activeSharedQuestId ?? ''}:${p.members.map((m) => `${m.playerId}:${m.connected}`).join(',')}`)
+            .join('|');
+          if (pKey !== s.lastWorldPartyUiKey) {
+            s.lastWorldPartyUiKey = pKey;
+            setWorldParties(snap.parties);
+          }
+        }
+        if (snap.society) {
+          s.worldSociety = snap.society;
+          const socKey = `${snap.society.simCycle}:${snap.society.activeEvents.length}:${snap.society.newsBulletins.length}`;
+          if (socKey !== s.lastWorldSocietyUiKey) {
+            s.lastWorldSocietyUiKey = socKey;
+            setWorldSociety(snap.society);
+          }
+        }
+        if (snap.playerSociety && snap.playerSociety.updatedAtMs !== s.worldPlayerSociety?.updatedAtMs) {
+          s.worldPlayerSociety = snap.playerSociety;
+          s.worldSocietyDirty = true;
+          setWorldPlayerSociety(snap.playerSociety);
+        }
+
+        if (s.worldProfile) {
+          const prev = s.worldProfile;
+          s.worldProfile.cursedEnergy.current = snap.localProfile.cursedEnergy.current;
+          if (
+            prev.age !== snap.localProfile.age ||
+            prev.lifetimeStage !== snap.localProfile.lifetimeStage ||
+            prev.progression.simDaysElapsed !== snap.localProfile.progression.simDaysElapsed ||
+            prev.techniqueMastery !== snap.localProfile.techniqueMastery
+          ) {
+            s.worldProfile = snap.localProfile;
+            setWorldProfile(snap.localProfile);
+          }
+        }
 
         const activeIds = new Set<string>();
         for (const np of snap.players) {
@@ -1111,6 +1477,7 @@ export function App() {
             fs = createFighterState('opponent', np.baseFighterId, np.x, np.z, yawToRigFacingAngle(np.yaw));
             s.worldRemoteFighters.set(np.id, fs);
           }
+          applyOpenWorldAppearanceToFighter(fs, np.appearance);
           fs.x = np.x;
           fs.y = np.y;
           fs.z = np.z;
@@ -1143,6 +1510,110 @@ export function App() {
         if (s.worldAuthVerified && firebaseUserRef.current) {
           void saveOpenWorldCharacter(firebaseUserRef.current.uid, res.profile).catch(() => {});
           s.worldProfileDirty = false;
+        }
+      },
+      onWorldProgressionResult: (res) => {
+        const s = simRef.current;
+        s.worldProfile = res.profile;
+        s.worldProfileDirty = true;
+        s.worldNoticeTimer = 3.8;
+        if (res.cooldownSec > 0) {
+          if (res.activityId === 'advance_sim_time') {
+            s.worldAdvanceCooldown = res.cooldownSec;
+            setWorldAdvanceCooldown(res.cooldownSec);
+          } else {
+            s.worldTrainCooldowns[res.activityId] = res.cooldownSec;
+            setWorldTrainCooldowns({ ...s.worldTrainCooldowns });
+          }
+        }
+        setWorldProfile(res.profile);
+        const suffixParts: string[] = [];
+        if (res.rewardSummary) suffixParts.push(res.rewardSummary);
+        if (res.unlockedApplication) suffixParts.push(`Unlocked: ${res.unlockedApplication}`);
+        setWorldNotice(suffixParts.length > 0 ? `${res.message} · ${suffixParts.join(' · ')}` : res.message);
+        soundRef.current?.playWorldInteract(res.unlockedApplication ? 'discovery' : 'training');
+        if (s.worldAuthVerified && firebaseUserRef.current) {
+          void saveOpenWorldCharacter(firebaseUserRef.current.uid, res.profile).catch(() => {});
+          s.worldProfileDirty = false;
+        }
+      },
+      onWorldNpcDialogue: (msg) => {
+        const s = simRef.current;
+        setWorldDialogue(msg.dialogue);
+        if (msg.closedReason) {
+          s.worldNoticeTimer = 3.0;
+          setWorldNotice(msg.closedReason);
+        } else if (msg.rewardSummary || msg.unlockedApplication) {
+          const notes = [msg.rewardSummary, msg.unlockedApplication ? `Unlocked: ${msg.unlockedApplication}` : null].filter(Boolean);
+          s.worldNoticeTimer = 3.5;
+          setWorldNotice(notes.join(' · '));
+          soundRef.current?.playWorldInteract(msg.unlockedApplication ? 'discovery' : 'shrine');
+        }
+      },
+      onWorldJournalUpdate: (msg) => {
+        const s = simRef.current;
+        s.worldJournal = msg.journal;
+        s.worldJournalDirty = true;
+        setWorldJournal(msg.journal);
+        if (msg.profile) {
+          s.worldProfile = msg.profile;
+          s.worldProfileDirty = true;
+          setWorldProfile(msg.profile);
+        }
+        if (msg.notice || msg.rewardSummary || msg.unlockedApplication) {
+          const textParts = [
+            msg.notice,
+            msg.rewardSummary,
+            msg.unlockedApplication ? `Unlocked: ${msg.unlockedApplication}` : null,
+          ].filter(Boolean);
+          s.worldNoticeTimer = 3.6;
+          setWorldNotice(textParts.join(' · '));
+          soundRef.current?.playWorldInteract(
+            msg.unlockedApplication ? 'discovery' : msg.rewardSummary ? 'shrine' : 'default',
+          );
+        }
+        if (s.worldAuthVerified && firebaseUserRef.current) {
+          void saveOpenWorldJournal(firebaseUserRef.current.uid, msg.journal).catch(() => {});
+          s.worldJournalDirty = false;
+          if (msg.profile) {
+            void saveOpenWorldCharacter(firebaseUserRef.current.uid, msg.profile).catch(() => {});
+            s.worldProfileDirty = false;
+          }
+        }
+      },
+      onWorldPartyUpdate: (msg) => {
+        const s = simRef.current;
+        s.worldParties = msg.parties;
+        setWorldParties(msg.parties);
+        if (msg.notice) {
+          s.worldNoticeTimer = 3.0;
+          setWorldNotice(msg.notice);
+        }
+      },
+      onWorldSocietyUpdate: (msg) => {
+        const s = simRef.current;
+        s.worldSociety = msg.society;
+        s.worldPlayerSociety = msg.playerSociety;
+        s.worldSocietyDirty = true;
+        setWorldSociety(msg.society);
+        setWorldPlayerSociety(msg.playerSociety);
+        if (msg.profile) {
+          s.worldProfile = msg.profile;
+          s.worldProfileDirty = true;
+          setWorldProfile(msg.profile);
+        }
+        if (msg.notice) {
+          s.worldNoticeTimer = 3.6;
+          setWorldNotice(msg.notice);
+          soundRef.current?.playWorldInteract(msg.ok === false ? 'default' : 'shrine');
+        }
+        if (s.worldAuthVerified && firebaseUserRef.current) {
+          void saveOpenWorldSocietyLedger(firebaseUserRef.current.uid, msg.playerSociety).catch(() => {});
+          s.worldSocietyDirty = false;
+          if (msg.profile) {
+            void saveOpenWorldCharacter(firebaseUserRef.current.uid, msg.profile).catch(() => {});
+            s.worldProfileDirty = false;
+          }
         }
       },
       onWorldVfx: (vfx) => {
@@ -2075,7 +2546,12 @@ export function App() {
 
     const onMouseMove = (e: MouseEvent) => {
       const state = simRef.current;
-      if (state.screen !== 'playing' || state.settingsOpen || state.codexOpen || state.worldDossierOpen) return;
+      const worldModalOpen =
+        state.worldDossierOpen ||
+        state.worldJournalOpen ||
+        state.worldSocietyOpen ||
+        state.worldDialogueOpen;
+      if (state.screen !== 'playing' || state.settingsOpen || state.codexOpen || worldModalOpen) return;
       const locked = document.pointerLockElement === sceneCtrl.getDomElement();
       // Support both Pointer Lock (primary) and fallback drag-look if pointer lock unavailable
       if (!locked && (e.buttons & 1) === 0 && (e.buttons & 2) === 0) return;
@@ -2102,7 +2578,7 @@ export function App() {
 
       // Never intercept typing inside text inputs
       const targetTag = (e.target as HTMLElement)?.tagName;
-      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA') return;
+      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT') return;
 
       if (state.codexOpen) {
         if (code === 'Escape') setCodexOpen(false);
@@ -2119,10 +2595,42 @@ export function App() {
       }
       if (code === 'Tab' && state.isOpenWorld && state.screen === 'playing') {
         e.preventDefault();
+        setWorldJournalOpen(false);
+        setWorldSocietyOpen(false);
         setWorldDossierOpen((prev) => !prev);
         return;
       }
+      if (code === 'KeyJ' && state.isOpenWorld && state.screen === 'playing' && !state.worldDialogueOpen) {
+        e.preventDefault();
+        setWorldDossierOpen(false);
+        setWorldSocietyOpen(false);
+        setWorldJournalOpen((prev) => !prev);
+        return;
+      }
+      if (code === 'KeyO' && state.isOpenWorld && state.screen === 'playing' && !state.worldDialogueOpen) {
+        e.preventDefault();
+        setWorldDossierOpen(false);
+        setWorldJournalOpen(false);
+        setWorldSocietyOpen((prev) => !prev);
+        return;
+      }
       if (code === 'KeyP' || code === 'Escape') {
+        if (state.worldDialogueOpen) {
+          e.preventDefault();
+          mpClientRef.current?.sendNpcClose();
+          setWorldDialogue(null);
+          return;
+        }
+        if (state.worldSocietyOpen) {
+          e.preventDefault();
+          setWorldSocietyOpen(false);
+          return;
+        }
+        if (state.worldJournalOpen) {
+          e.preventDefault();
+          setWorldJournalOpen(false);
+          return;
+        }
         if (state.worldDossierOpen) {
           e.preventDefault();
           setWorldDossierOpen(false);
@@ -2141,7 +2649,12 @@ export function App() {
         return;
       }
 
-      if (state.screen !== 'playing' || state.worldDossierOpen) return;
+      const worldModalOpen =
+        state.worldDossierOpen ||
+        state.worldJournalOpen ||
+        state.worldSocietyOpen ||
+        state.worldDialogueOpen;
+      if (state.screen !== 'playing' || worldModalOpen) return;
 
       if (code === 'Space') e.preventDefault();
 
@@ -2211,7 +2724,12 @@ export function App() {
 
     const onMouseDown = (e: MouseEvent) => {
       const state = simRef.current;
-      if (state.screen !== 'playing' || state.settingsOpen || state.codexOpen || state.worldDossierOpen) return;
+      const worldModalOpen =
+        state.worldDossierOpen ||
+        state.worldJournalOpen ||
+        state.worldSocietyOpen ||
+        state.worldDialogueOpen;
+      if (state.screen !== 'playing' || state.settingsOpen || state.codexOpen || worldModalOpen) return;
       if ((e.target as HTMLElement)?.closest('button')) return;
       sound.unlock();
 
@@ -2329,7 +2847,12 @@ export function App() {
       }
 
       // Keyboard fallback look (Arrow keys) for non-pointer-lock environments
-      if (st.screen === 'playing' && !st.settingsOpen && !st.codexOpen && !st.worldDossierOpen) {
+      const worldModalOpen =
+        st.worldDossierOpen ||
+        st.worldJournalOpen ||
+        st.worldSocietyOpen ||
+        st.worldDialogueOpen;
+      if (st.screen === 'playing' && !st.settingsOpen && !st.codexOpen && !worldModalOpen) {
         const turnSpd = 2.4 * st.settings.mouseSensitivity;
         if (st.keys.has('ArrowLeft')) st.localYaw += turnSpd * dt;
         if (st.keys.has('ArrowRight')) st.localYaw -= turnSpd * dt;
@@ -2362,7 +2885,7 @@ export function App() {
           const mobileJump = queuedOw.includes('jump');
           const mobileDash = queuedOw.includes('dash');
 
-          const allowMove = !st.worldDossierOpen && !st.settingsOpen && !st.codexOpen;
+          const allowMove = !worldModalOpen && !st.settingsOpen && !st.codexOpen;
           const keyFwd = allowMove ? (st.keys.has('KeyW') ? 1 : 0) - (st.keys.has('KeyS') ? 1 : 0) : 0;
           const keyRgt = allowMove ? (st.keys.has('KeyD') ? 1 : 0) - (st.keys.has('KeyA') ? 1 : 0) : 0;
           const fwdIn = allowMove && Math.abs(st.mobileMove.forward) > 0.05 ? st.mobileMove.forward : keyFwd;
@@ -2455,19 +2978,47 @@ export function App() {
             playerX: st.worldLocalX,
             playerZ: st.worldLocalZ,
             cooldowns: st.worldCooldowns,
+            worldSim: st.worldSim,
+            journal: st.worldJournal,
           });
-          const nextNearbyId = nearby?.id ?? null;
-          if (nextNearbyId !== st.worldNearbyId) {
-            st.worldNearbyId = nextNearbyId;
+          st.worldNearbyTarget = nearby;
+          const nearbyKey = nearby
+            ? `${nearby.targetType}:${nearby.id}:${nearby.actionLabel}:${nearby.targetType === 'anomaly' ? nearby.integrity : ''}`
+            : '';
+          if (nearbyKey !== st.worldNearbyKey) {
+            st.worldNearbyKey = nearbyKey;
+            st.worldNearbyId = nearby?.id ?? null;
             setWorldNearby(nearby);
+          }
+
+          // Decrement training / sim-time UI cooldowns smoothly
+          let anyCd = st.worldAdvanceCooldown > 0;
+          if (st.worldAdvanceCooldown > 0) {
+            st.worldAdvanceCooldown = Math.max(0, st.worldAdvanceCooldown - dt);
+          }
+          for (const k of Object.keys(st.worldTrainCooldowns)) {
+            if (st.worldTrainCooldowns[k] > 0) {
+              anyCd = true;
+              st.worldTrainCooldowns[k] = Math.max(0, st.worldTrainCooldowns[k] - dt);
+            }
+          }
+          if (anyCd) {
+            st.worldCooldownUiAccum += dt;
+            if (st.worldCooldownUiAccum >= 0.45) {
+              st.worldCooldownUiAccum = 0;
+              setWorldAdvanceCooldown(st.worldAdvanceCooldown);
+              setWorldTrainCooldowns({ ...st.worldTrainCooldowns });
+            }
           }
 
           // Periodic Firestore save for authenticated open-world explorers
           st.worldPersistAccum += dt;
           if (st.worldPersistAccum >= 12.0) {
             st.worldPersistAccum = 0;
-            if (st.worldProfileDirty && st.worldAuthVerified) {
-              flushOpenWorldProfileSave();
+            if (st.worldAuthVerified) {
+              if (st.worldProfileDirty) flushOpenWorldProfileSave();
+              if (st.worldJournalDirty) flushOpenWorldJournalSave();
+              if (st.worldSocietyDirty) flushOpenWorldSocietySave();
             }
           }
         } else if (st.isMultiplayer) {
@@ -3079,9 +3630,14 @@ export function App() {
             localX: st.worldLocalX,
             localZ: st.worldLocalZ,
             cooldowns: st.worldCooldowns,
+            worldSim: st.worldSim,
+            journal: st.worldJournal,
           });
           setWorldPlayerMarkers(projected.playerMarkers);
           setWorldIntMarkers(projected.interactableMarkers);
+          setWorldNpcMarkers(projected.npcMarkers);
+          setWorldClueMarkers(projected.clueMarkers);
+          setWorldAnomalyMarkers(projected.anomalyMarkers);
           setWorldCooldowns({ ...st.worldCooldowns });
         } else {
           syncHudNow();
@@ -3107,6 +3663,7 @@ export function App() {
       sound.dispose();
     };
   }, [
+    flushOpenWorldJournalSave,
     flushOpenWorldProfileSave,
     handlePauseToggle,
     handleToggleMute,
@@ -3142,10 +3699,7 @@ export function App() {
           signedInEmail={firebaseUser?.email}
           onChangePlayerName={setPlayerName}
           onPlay={() => setScreen('mode_select')}
-          onOpenWorld={() => {
-            setSelectedMode('open_world');
-            setScreen('char_select');
-          }}
+          onOpenWorld={() => void openOpenWorldCreation()}
           onQuickMultiplayer={() => {
             setSelectedMode('multiplayer');
             ensureMpConnected();
@@ -3170,8 +3724,29 @@ export function App() {
           }}
           onContinue={(m) => {
             setSelectedMode(m);
+            if (m === 'open_world') {
+              void openOpenWorldCreation();
+              return;
+            }
             if (m === 'boss_hunt') setSelectedOpponent('sukuna');
             setScreen('char_select');
+          }}
+          onBack={() => setScreen('main_menu')}
+        />
+      )}
+
+      {screen === 'open_world_create' && (
+        <OpenWorldCreationScreen
+          defaultName={playerName}
+          isSignedIn={Boolean(firebaseUser)}
+          signedInEmail={firebaseUser?.email}
+          checkingExisting={checkingExistingWorldChar}
+          existingCharacter={existingWorldChar}
+          onResumeExisting={(prof) => void enterOpenWorld({ savedProfile: prof })}
+          onBeginNewLife={(creationInput) => void enterOpenWorld({ creationInput })}
+          onOpenProfile={() => {
+            setAuthError(null);
+            setProfileOpen(true);
           }}
           onBack={() => setScreen('main_menu')}
         />
@@ -3186,7 +3761,7 @@ export function App() {
           onSelectOpponent={setSelectedOpponent}
           onProceed={() => {
             if (selectedMode === 'open_world') {
-              void enterOpenWorld(selectedPlayer);
+              void openOpenWorldCreation();
             } else if (selectedMode === 'multiplayer') {
               ensureMpConnected();
               setLobbyError(null);
@@ -3295,29 +3870,102 @@ export function App() {
 
       {(screen === 'playing' || screen === 'paused') &&
         (simRef.current.isOpenWorld ? (
-          <OpenWorldHud
-            profile={worldProfile}
-            instanceInfo={worldInstance}
-            currentDistrict={worldDistrict}
-            nearbyInteractable={worldNearby}
-            cooldowns={worldCooldowns}
-            playerMarkers={worldPlayerMarkers}
-            interactableMarkers={worldIntMarkers}
-            isPointerLocked={isPointerLocked}
-            latencyMs={latencyMs}
-            muted={settings.muted}
-            mobileControls={settings.mobileControls}
-            authVerified={worldAuthVerified}
-            dossierOpen={worldDossierOpen}
-            weatherPreset={worldWeather}
-            noticeText={worldNotice}
-            onRequestLock={requestCanvasPointerLock}
-            onInteract={triggerOpenWorldInteract}
-            onToggleDossier={() => setWorldDossierOpen((v) => !v)}
-            onCycleWeather={cycleOpenWorldWeather}
-            onToggleMute={handleToggleMute}
-            onPause={handlePauseToggle}
-          />
+          <>
+            <OpenWorldHud
+              profile={worldProfile}
+              instanceInfo={worldInstance}
+              currentDistrict={worldDistrict}
+              nearbyTarget={worldNearby}
+              worldSim={worldSim}
+              journal={worldJournal}
+              parties={worldParties}
+              playerSociety={worldPlayerSociety}
+              localPlayerId={localPlayerId}
+              cooldowns={worldCooldowns}
+              trainingCooldowns={worldTrainCooldowns}
+              advanceCooldownSec={worldAdvanceCooldown}
+              playerMarkers={worldPlayerMarkers}
+              interactableMarkers={worldIntMarkers}
+              npcMarkers={worldNpcMarkers}
+              clueMarkers={worldClueMarkers}
+              anomalyMarkers={worldAnomalyMarkers}
+              isPointerLocked={isPointerLocked}
+              latencyMs={latencyMs}
+              muted={settings.muted}
+              mobileControls={settings.mobileControls}
+              authVerified={worldAuthVerified}
+              dossierOpen={worldDossierOpen}
+              journalOpen={worldJournalOpen}
+              societyOpen={worldSocietyOpen}
+              dialogueOpen={Boolean(worldDialogue)}
+              weatherPreset={worldWeather}
+              noticeText={worldNotice}
+              onRequestLock={requestCanvasPointerLock}
+              onInteract={triggerOpenWorldInteract}
+              onTrainActivity={handleOpenWorldTrain}
+              onAdvanceSimTime={handleOpenWorldAdvanceTime}
+              onToggleDossier={() => {
+                setWorldJournalOpen(false);
+                setWorldSocietyOpen(false);
+                setWorldDossierOpen((v) => !v);
+              }}
+              onToggleJournal={() => {
+                setWorldDossierOpen(false);
+                setWorldSocietyOpen(false);
+                setWorldJournalOpen((v) => !v);
+              }}
+              onToggleSociety={() => {
+                setWorldDossierOpen(false);
+                setWorldJournalOpen(false);
+                setWorldSocietyOpen((v) => !v);
+              }}
+              onCycleWeather={cycleOpenWorldWeather}
+              onToggleMute={handleToggleMute}
+              onPause={handlePauseToggle}
+            />
+
+            {screen === 'playing' && worldDialogue && (
+              <OpenWorldDialogueModal
+                dialogue={worldDialogue}
+                onSelectOption={(npcId, nodeId, optionId) => {
+                  mpClientRef.current?.sendNpcChoice(npcId, nodeId, optionId);
+                }}
+                onClose={(npcId) => {
+                  mpClientRef.current?.sendNpcClose(npcId);
+                  setWorldDialogue(null);
+                }}
+              />
+            )}
+
+            {screen === 'playing' && worldJournalOpen && worldProfile && worldJournal && (
+              <OpenWorldJournalModal
+                profile={worldProfile}
+                journal={worldJournal}
+                worldSim={worldSim}
+                parties={worldParties}
+                localPlayerId={localPlayerId}
+                onQuestAction={(action, questId) => {
+                  mpClientRef.current?.sendQuestAction(action, questId);
+                }}
+                onPartyAction={(params) => {
+                  mpClientRef.current?.sendPartyAction(params);
+                }}
+                onClose={() => setWorldJournalOpen(false)}
+              />
+            )}
+
+            {screen === 'playing' && worldSocietyOpen && worldProfile && worldSociety && worldPlayerSociety && (
+              <OpenWorldSocietyModal
+                profile={worldProfile}
+                society={worldSociety}
+                playerSociety={worldPlayerSociety}
+                onAction={(action) => {
+                  mpClientRef.current?.sendSocietyAction(action);
+                }}
+                onClose={() => setWorldSocietyOpen(false)}
+              />
+            )}
+          </>
         ) : (
           <CombatHud
             hud={hud}
@@ -3352,11 +4000,26 @@ export function App() {
           />
         ))}
 
-      {screen === 'playing' && settings.mobileControls && (
+      {screen === 'playing' &&
+        settings.mobileControls &&
+        !worldDossierOpen &&
+        !worldJournalOpen &&
+        !worldSocietyOpen &&
+        !worldDialogue && (
         <MobileControls
           openWorldMode={simRef.current.isOpenWorld}
-          interactLabel={worldNearby ? worldNearby.promptLabel : null}
+          interactLabel={worldNearby ? worldNearby.actionLabel : null}
           onInteract={() => triggerOpenWorldInteract()}
+          onOpenJournal={() => {
+            setWorldDossierOpen(false);
+            setWorldSocietyOpen(false);
+            setWorldJournalOpen(true);
+          }}
+          onOpenSociety={() => {
+            setWorldDossierOpen(false);
+            setWorldJournalOpen(false);
+            setWorldSocietyOpen(true);
+          }}
           playerCharacterId={hud.player.characterId}
           hasSimpleDomain={PLAYABLE_FIGHTERS[hud.player.characterId].hasSimpleDomain}
           megumiSummonName={MEGUMI_SUMMONS[hud.megumiSummonIndex]?.name ?? 'Summon'}

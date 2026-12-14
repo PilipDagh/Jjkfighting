@@ -7,6 +7,7 @@ export type ScreenId =
   | 'main_menu'
   | 'mode_select'
   | 'char_select'
+  | 'open_world_create'
   | 'lobby_browser'
   | 'create_lobby'
   | 'join_lobby'

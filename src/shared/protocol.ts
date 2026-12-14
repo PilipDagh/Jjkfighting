@@ -1,6 +1,23 @@
 import type { ActionState, GamblePhase, StructureState, StunReason } from '../game/combatEngine.ts';
 import type { PlayableId } from '../game/rosterData.ts';
-import type { InteractableKind, OpenWorldCharacterProfile } from './openWorldTypes.ts';
+import type {
+  InteractableKind,
+  LifetimeStage,
+  OpenWorldCharacterProfile,
+  OpenWorldCreationInput,
+  TrainingActivityId,
+} from './openWorldTypes.ts';
+import type {
+  CoOpPartyState,
+  OpenWorldDialogueView,
+  OpenWorldSimulationSnapshot,
+  PlayerJournalState,
+} from './openWorldNpcQuestTypes.ts';
+import type {
+  OpenWorldSocietySnapshot,
+  PlayerSocietyState,
+  SocietyActionPayload,
+} from './openWorldSocietyTypes.ts';
 
 export type LobbyMode = 'arena_ffa' | 'arena_duel';
 export type LobbyStatus = 'waiting' | 'loading' | 'playing' | 'results';
@@ -205,9 +222,12 @@ export type ClientToServerMessage =
   | {
       type: 'world:join';
       playerName: string;
-      baseFighterId: PlayableId;
+      baseFighterId?: PlayableId;
       idToken?: string;
+      creationInput?: OpenWorldCreationInput;
       savedProfile?: Partial<OpenWorldCharacterProfile>;
+      savedJournal?: Partial<PlayerJournalState>;
+      savedSociety?: Partial<PlayerSocietyState>;
       preferredInstanceId?: string;
     }
   | { type: 'world:leave' }
@@ -225,6 +245,22 @@ export type ClientToServerMessage =
       reportedZ?: number;
     }
   | { type: 'world:interact'; interactableId: string }
+  | { type: 'world:train'; activityId: TrainingActivityId }
+  | { type: 'world:advance_time'; days: number }
+  | { type: 'world:npc_talk'; npcId: string }
+  | { type: 'world:npc_choice'; npcId: string; nodeId: string; optionId: string }
+  | { type: 'world:npc_close'; npcId?: string }
+  | { type: 'world:clue_investigate'; clueId: string }
+  | { type: 'world:anomaly_engage'; anomalyId: string }
+  | { type: 'world:quest_action'; action: 'accept' | 'claim' | 'abandon'; questId: string }
+  | {
+      type: 'world:party_action';
+      action: 'create' | 'join' | 'leave' | 'set_quest';
+      partyId?: string;
+      partyName?: string;
+      questId?: string | null;
+    }
+  | { type: 'world:society_action'; action: SocietyActionPayload }
   | { type: 'ping'; ts: number };
 
 export interface MatchVfxPayload {
@@ -296,6 +332,7 @@ export interface NetOpenWorldPlayer {
   characterId: string;
   name: string;
   baseFighterId: PlayableId;
+  appearance?: OpenWorldCharacterProfile['appearance'];
   authenticated: boolean;
   connected: boolean;
   potentialTier: string;
@@ -328,6 +365,11 @@ export interface WorldSnapshotMsg {
   players: NetOpenWorldPlayer[];
   localProfile: OpenWorldCharacterProfile;
   interactableCooldowns: Record<string, number>;
+  worldSim?: OpenWorldSimulationSnapshot;
+  localJournal?: PlayerJournalState;
+  parties?: CoOpPartyState[];
+  society?: OpenWorldSocietySnapshot;
+  playerSociety?: PlayerSocietyState;
 }
 
 export interface WorldInteractionResultMsg {
@@ -361,6 +403,18 @@ export interface WorldDiscoveryMsg {
   totalDistricts: number;
 }
 
+export interface WorldProgressionResultMsg {
+  type: 'world:progression_result';
+  activityId: string;
+  success: boolean;
+  message: string;
+  rewardSummary?: string;
+  cooldownSec: number;
+  unlockedApplication?: string;
+  stageChangedTo?: LifetimeStage;
+  profile: OpenWorldCharacterProfile;
+}
+
 export type ServerToClientMessage =
   | { type: 'auth:welcome'; playerId: string; reconnected: boolean; lobby: LobbySummary | null }
   | { type: 'auth:verified'; authenticated: boolean; uid: string | null; email: string | null; reason?: string }
@@ -372,11 +426,50 @@ export type ServerToClientMessage =
   | MatchSnapshotMsg
   | { type: 'match:vfx'; event: MatchVfxPayload }
   | MatchResultsMsg
-  | { type: 'world:joined'; instance: NetWorldInstanceInfo; profile: OpenWorldCharacterProfile; authenticated: boolean }
+  | {
+      type: 'world:joined';
+      instance: NetWorldInstanceInfo;
+      profile: OpenWorldCharacterProfile;
+      authenticated: boolean;
+      journal?: PlayerJournalState;
+      worldSim?: OpenWorldSimulationSnapshot;
+      parties?: CoOpPartyState[];
+      society?: OpenWorldSocietySnapshot;
+      playerSociety?: PlayerSocietyState;
+    }
   | { type: 'world:left'; reason?: string }
   | { type: 'world:error'; code: string; message: string }
   | WorldSnapshotMsg
   | WorldInteractionResultMsg
+  | WorldProgressionResultMsg
+  | {
+      type: 'world:npc_dialogue';
+      dialogue: OpenWorldDialogueView | null;
+      closedReason?: string;
+      rewardSummary?: string;
+      unlockedApplication?: string;
+    }
+  | {
+      type: 'world:journal_update';
+      journal: PlayerJournalState;
+      profile?: OpenWorldCharacterProfile;
+      notice?: string;
+      rewardSummary?: string;
+      unlockedApplication?: string;
+    }
+  | {
+      type: 'world:party_update';
+      parties: CoOpPartyState[];
+      notice?: string;
+    }
+  | {
+      type: 'world:society_update';
+      society: OpenWorldSocietySnapshot;
+      playerSociety: PlayerSocietyState;
+      profile?: OpenWorldCharacterProfile;
+      notice?: string;
+      ok?: boolean;
+    }
   | WorldVfxMsg
   | WorldDiscoveryMsg
   | { type: 'pong'; ts: number; serverTime: number };
